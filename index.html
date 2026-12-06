@@ -99,7 +99,17 @@ nav button span{color:inherit}
 #toast{background:#172d40;color:#fff}
 @media print{#app h1{background:#fff!important;color:#000!important;box-shadow:none;border-bottom:1px solid #aaa}}
 
-nav button[onclick="go('ord')"] span{font-size:0;display:block;width:34px;height:26px;margin:0 auto 2px;border-radius:9px;background:#f4f8fb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23000' d='M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H6.2L5.7 3.6A1 1 0 0 0 4.7 2.8H1z'/></svg>") center/20px 20px no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.25)}</style></head><body>
+nav button[onclick="go('ord')"]>span:not(.rp){font-size:0;display:block;width:34px;height:26px;margin:0 auto 2px;border-radius:9px;background:#f4f8fb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23365f7c' d='M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H6.2L5.7 3.6A1 1 0 0 0 4.7 2.8H1z'/></svg>") center/20px 20px no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* Navigation buttons: same icon chip on every tab, readable in normal / active / pressed state */
+nav button>span:not(.rp){display:flex;align-items:center;justify-content:center;width:38px;height:28px;margin:0 auto 3px;border-radius:9px;background:#f4f8fb;box-shadow:0 1px 2px rgba(0,0,0,.25);position:relative;z-index:1}
+nav button>span.rp{display:block;font-size:0;background:rgba(255,255,255,.35)}
+nav button.on>span:not(.rp){background-color:#fff;box-shadow:0 0 0 2px #365f7c,0 2px 4px rgba(0,0,0,.25)}
+nav button{font-size:10px;letter-spacing:-.1px;padding:7px 1px 6px;min-width:0;line-height:1.15}
+nav button:active{filter:none!important;background:linear-gradient(180deg,#5f7d94 0%,#3b5870 100%);color:#fff}
+nav button.on:active{background:linear-gradient(180deg,#9bb9ce 0%,#668aa5 100%);color:#102334}
+nav button:active::before{background:rgba(255,255,255,.14)!important}
+nav button:active>span:not(.rp){transform:scale(.94)}
+</style></head><body>
 <main id="app"></main>
 <nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div>
 <script>
@@ -1032,10 +1042,11 @@ function priceOn(d){const p=S.prices.filter(x=>x.effective<=d).sort((a,b)=>b.eff
 function addDel(o){const d={id:S.seq++,date:o.date,qty:o.qty,price:o.price,amount:o.qty*o.price,remarks:o.remarks||''};S.deliveries.push(d);return d}
 function addPay(o){const p={id:S.seq++,date:o.date,amount:o.amount,note:o.note||''};S.payments.push(p);return p}
 function setPrice(price,eff){S.prices.push({id:S.seq++,effective:eff,price})}
-function stats(m){const ds=S.deliveries.filter(d=>mk(d.date)==m),ps=S.payments.filter(p=>mk(p.date)==m);const bottles=sum(ds,'qty'),bill=sum(ds,'amount'),paid=sum(ps,'amount');
+const act=a=>a.filter(x=>!x.a);
+function stats(m,all){const A=all?(x=>x):act,ds=A(S.deliveries).filter(d=>mk(d.date)==m),ps=A(S.payments).filter(p=>mk(p.date)==m);const bottles=sum(ds,'qty'),bill=sum(ds,'amount'),paid=sum(ps,'amount');
  const bal=Math.max(0,bill-paid),excess=Math.max(0,paid-bill),status=!bill?'No supplies':paid>=bill?'Paid':paid>0?'Partially Paid':'Unpaid';return{bottles,bill,paid,bal,excess,status}}
-const allMonths=()=>[...new Set([...S.deliveries.map(d=>mk(d.date)),...S.payments.map(p=>mk(p.date))])].sort().reverse();
-const lastDel=()=>[...S.deliveries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
+const allMonths=all=>{const A=all?(x=>x):act;return [...new Set([...A(S.deliveries).map(d=>mk(d.date)),...A(S.payments).map(p=>mk(p.date))])].sort().reverse()};
+const lastDel=()=>[...act(S.deliveries)].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
 const tag=s=>`<span class="tag ${s.split(' ')[0]=='No'?'None':s.split(' ')[0]}">${s}</span>`;
 function waMsg(){const l=lastDel();if(!l)return null;const s=stats(mk(l.date));
  const R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join('\n'),B='```',nm=S.orderer?'🔴 *Of: '+S.orderer+'*\n':'',st=s.status=='Paid'?'✅ Paid':s.status=='Partially Paid'?'🟡 Partially Paid':s.status=='Unpaid'?'🔴 Unpaid':'⚪ '+s.status;
@@ -1068,7 +1079,7 @@ function vDash(){const m=mk(today()),s=stats(m),l=lastDel();
  
  <button class="wa" style="background:#ff5533;color:#fff" onclick="imgMenu()">🖼 Image on WhatsApp</button></div>
  <div class="row" style="margin:8px 0 0"><button onclick="go('del')">+ Add Supply</button><button class="s" onclick="go('pay')">Record Payment</button></div>`}
-function vDel(){const e=edit?S.deliveries.find(d=>d.id==edit):null;const list=S.deliveries.filter(d=>mk(d.date)==selM).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+function vDel(){const e=edit?S.deliveries.find(d=>d.id==edit):null;const list=act(S.deliveries).filter(d=>mk(d.date)==selM).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  return `<h1>Supplies</h1><div class="card"><b>${e?'Edit Supply':'New Supply'}</b>
  <label>Supply date</label><input type="date" id="dd" value="${e?e.date:today()}" onchange="${e?'':'dateCh()'}">
  <div class="row"><div><label>19L bottles</label><input type="number" id="dq" min="1" max="999" step="1" inputmode="numeric" value="${e?e.qty:''}" oninput="calc()"></div>
@@ -1085,8 +1096,21 @@ function saveDel(){const date=$('dd').value,qty=intv($('dq').value,1,999),price=
  const o={date,qty,price,remarks:$('dr').value.trim()};
  if(edit){Object.assign(S.deliveries.find(d=>d.id==edit),o,{amount:qty*price});edit=null;toast('Record updated')}else{addDel(o);toast('Supply saved')}
  selM=mk(date);save();render()}
+
+/* ---- month settled: start new month (history kept in reports + backup) ---- */
+function checkSettled(m){const s=stats(m);if(s.bill>0&&s.paid>=s.bill)setTimeout(()=>newMonthAsk(m),400)}
+function newMonthAsk(m){modal(`<b style="font-size:18px">✅ ${mLabel(m)} is fully paid</b><p>Start fresh for the new month?</p><p style="color:var(--mu);font-size:14px">This clears the <b>Dashboard, Supplies, Payments and Orders</b> screens. <b>Reports</b> and backups keep all history.<br>💾 A backup is saved automatically first.</p><button onclick="newMonthGo('${m}')">Yes, start new month</button><button class="s" onclick="closeM()">Not now</button>`)}
+const dlText=(fn,txt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
+const askDone=html=>new Promise(res=>{window._gate=res;modal(html+'<button onclick="window._gate(true)">✅ Yes, backup is saved - continue</button><button class="s" onclick="window._gate(false)">Cancel - keep my data</button>')});
+async function newMonthGo(m){modal('<b style="font-size:18px">💾 Saving backup...</b>');
+ const ok=await safeBackup('Before new month');
+ if(!ok){closeM();return toast('Backup failed - nothing was cleared')}
+ closeM();cleanMonth(m)}
+function cleanMonth(m){S.deliveries.forEach(x=>{if(mk(x.date)<=m)x.a=1});S.payments.forEach(x=>{if(mk(x.date)<=m)x.a=1});(S.orders||[]).forEach(x=>{if(mk(x.date)<=m)x.a=1});
+ editOrd=null;reorderOrd=null;edit=null;selM=mk(today());rep.m=mk(today());view='dash';save();render();window.scrollTo(0,0);toast('New month started - history kept in Reports')}
+function startNewMonthManual(){const m=allMonths()[0];if(!m&&!act(S.orders||[]).length)return toast('Nothing to clear');newMonthAsk(m||mk(today()))}
 function delDel(id){ask('Delete this supply record permanently?',()=>{S.deliveries=S.deliveries.filter(d=>d.id!=id);save();render();toast('Deleted')})}
-function vPay(){const s=stats(selM),ps=S.payments.filter(p=>mk(p.date)==selM).sort((a,b)=>b.date.localeCompare(a.date));
+function vPay(){const s=stats(selM),ps=act(S.payments).filter(p=>mk(p.date)==selM).sort((a,b)=>b.date.localeCompare(a.date));
  return `<h1>Payments</h1><input type="month" value="${selM}" onchange="selM=this.value||selM;render()">
  <div class="grid" style="margin-top:10px"><div class="card stat"><small>Bottles</small><b>${s.bottles}</b></div><div class="card stat"><small>Monthly bill</small><b>${rs(s.bill)}</b></div>
  <div class="card stat"><small>Total paid</small><b>${rs(s.paid)}</b></div><div class="card stat"><small>Remaining</small><b>${rs(s.bal)}</b></div><div class="card stat"><small>Excess this month</small><b>${rs(s.excess)}</b></div></div>
@@ -1096,18 +1120,19 @@ function vPay(){const s=stats(selM),ps=S.payments.filter(p=>mk(p.date)==selM).so
  <div class="card">${ps.map(p=>`<div class="item"><div><b>${fmtD(p.date)}</b> · ${rs(p.amount)}<br><small>${esc(p.note)}</small></div><button class="sm d" onclick="delPay(${p.id})">Delete</button></div>`).join('')||'<small>No payments this month.</small>'}</div>
  <h2>All months</h2><div class="card tw"><table><tr><th>Month</th><th class="r">Bill</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th></tr>${allMonths().map(m=>{const x=stats(m);return `<tr onclick="selM='${m}';render()"><td>${mLabel(m)}</td><td class="r">${rs(x.bill)}</td><td class="r">${rs(x.paid)}</td><td class="r">${rs(x.bal)}</td><td>${tag(x.status)}</td></tr>`}).join('')}</table></div>`}
 function savePay(){const date=$('pd').value,amount=intv($('pa').value,1,10000000);if(!date)return toast('Select a date');if(amount===null)return toast('Enter a valid amount');
- addPay({date,amount,note:$('pn').value.trim()});selM=mk(date);save();render();toast('Payment saved')}
+ addPay({date,amount,note:$('pn').value.trim()});selM=mk(date);save();render();toast('Payment saved');checkSettled(mk(date))}
 function delPay(id){ask('Delete this payment record permanently?',()=>{S.payments=S.payments.filter(p=>p.id!=id);save();render()})}
 
 /* ---- reports ---- */
 function repData(){const m=rep.m||mk(today()),y=m.slice(0,4);let h,r,t;
- if(rep.type=='daily'){t='Daily Supplies – '+mLabel(m);h=['Date','Bottles','Price','Amount','Remarks'];r=S.deliveries.filter(d=>mk(d.date)==m).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[fmtD(d.date),d.qty,rs(d.price),rs(d.amount),d.remarks]);const s=stats(m);if(r.length)r.push(['TOTAL',s.bottles,'',rs(s.bill),''])}
- else if(rep.type=='cons'||rep.type=='exp'){const c=rep.type=='cons';t=(c?'Monthly Bottle Consumption – ':'Monthly Expenditure – ')+y;h=['Month',c?'Bottles':'Amount'];r=MN.map((n,i)=>{const s=stats(y+'-'+pad(i+1));return [n,c?s.bottles:rs(s.bill)]});const a=MN.map((n,i)=>stats(y+'-'+pad(i+1)));r.push(['TOTAL',c?sum(a,'bottles'):rs(sum(a,'bill'))])}
+ if(rep.type=='daily'){t='Daily Supplies – '+mLabel(m);h=['Date','Bottles','Price','Amount','Remarks'];r=S.deliveries.filter(d=>mk(d.date)==m).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[fmtD(d.date),d.qty,rs(d.price),rs(d.amount),d.remarks]);const s=stats(m,1);if(r.length)r.push(['TOTAL',s.bottles,'',rs(s.bill),''])}
+ else if(rep.type=='cons'||rep.type=='exp'){const c=rep.type=='cons';t=(c?'Monthly Bottle Consumption – ':'Monthly Expenditure – ')+y;h=['Month',c?'Bottles':'Amount'];r=MN.map((n,i)=>{const s=stats(y+'-'+pad(i+1),1);return [n,c?s.bottles:rs(s.bill)]});const a=MN.map((n,i)=>stats(y+'-'+pad(i+1),1));r.push(['TOTAL',c?sum(a,'bottles'):rs(sum(a,'bill'))])}
  else if(rep.type=='pay'){t='Payment History – '+mLabel(m);h=['Date','Amount','Note'];r=S.payments.filter(p=>mk(p.date)==m).sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[fmtD(p.date),rs(p.amount),p.note])}
- else if(rep.type=='out'){t='Outstanding Balances – '+y;h=['Month','Bill','Paid','Balance','Excess','Status'];r=allMonths().filter(x=>x.startsWith(y)).reverse().map(x=>{const s=stats(x);return [mLabel(x),rs(s.bill),rs(s.paid),rs(s.bal),rs(s.excess),s.status]})}
+ else if(rep.type=='pdet'){t='Payment Details – '+y;h=['Date','Month','Amount','Note','Month bill','Month paid','Balance','Status'];const L=S.payments.filter(p=>p.date.slice(0,4)==y).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);r=L.map(p=>{const s=stats(mk(p.date),1);return [fmtD(p.date),mLabel(mk(p.date)),rs(p.amount),p.note,rs(s.bill),rs(s.paid),rs(s.bal),s.status]});if(r.length)r.push(['TOTAL',L.length+' payment(s)',rs(sum(L,'amount')),'','','','',''])}
+ else if(rep.type=='out'){t='Outstanding Balances – '+y;h=['Month','Bill','Paid','Balance','Excess','Status'];r=allMonths(1).filter(x=>x.startsWith(y)).reverse().map(x=>{const s=stats(x,1);return [mLabel(x),rs(s.bill),rs(s.paid),rs(s.bal),rs(s.excess),s.status]})}
  else{t='Supplier Price History';h=['Effective date','Price per bottle'];r=[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>[fmtD(p.effective),rs(p.price)])}
  return{t,h,r}}
-function vRep(){const d=repData();return `<h1>Reports</h1><div class="noprint"><select onchange="rep.type=this.value;render()">${[['daily','Daily bottle supplies'],['cons','Monthly bottle consumption'],['exp','Monthly expenditure'],['pay','Payment history'],['out','Outstanding balances'],['price','Supplier price history']].map(([k,t])=>`<option value="${k}" ${rep.type==k?'selected':''}>${t}</option>`).join('')}</select>
+function vRep(){const d=repData();return `<h1>Reports</h1><div class="noprint"><select onchange="rep.type=this.value;render()">${[['daily','Daily bottle supplies'],['cons','Monthly bottle consumption'],['exp','Monthly expenditure'],['pay','Payment history'],['pdet','Payment details (by year)'],['out','Outstanding balances'],['price','Supplier price history']].map(([k,t])=>`<option value="${k}" ${rep.type==k?'selected':''}>${t}</option>`).join('')}</select>
  <label>Month / year filter</label><input type="month" value="${rep.m}" onchange="rep.m=this.value;render()"><button onclick="window.print()">🖨 Print</button><button class="s" onclick="csv()">Export CSV</button></div>
  <h2>${d.t}</h2><div class="card tw"><table><tr>${d.h.map(x=>`<th>${x}</th>`).join('')}</tr>${d.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="9">No data.</td></tr>`}</table></div>`}
 function textModal(title,txt,fname,mime){window._t=txt;window._f=[fname,mime];modal(`<b>${title}</b><textarea id="tx" rows="8" readonly style="margin-top:8px">${esc(txt)}</textarea><button onclick="dl()">Download file</button><button class="s" onclick="cp()">Copy</button><button class="s" onclick="closeM()">Close</button>`)}
@@ -1128,7 +1153,7 @@ function mkImg(){const l=lastDel(),mo=mk(l.date),s=stats(mo),W=1080,D=S.orderer?
  g.translate(0,D);[['Total Bottles',String(s.bottles),'#5d8eaf','#ffffff',40,690],['Monthly Bill',rs(s.bill),GD,NV,550,690],['Payment Received',rs(s.paid),'#1f9d63','#ffffff',40,880],['Remaining Balance',rs(s.bal),'#e0533d','#ffffff',550,880]].forEach(b=>{rr(b[4],b[5],490,170,28,b[2]);tx(b[0],b[4]+30,b[5]+60,30,ink(b[2]));tx(b[1],b[4]+30,b[5]+130,58,ink(b[2]),1)});
  const sc=s.status=='Paid'?'#1f9d63':s.status=='Partially Paid'?'#e69b1a':s.status=='Unpaid'?'#e0533d':'#71889b';rr(40,1075,560,80,40,sc);tx('Status: '+s.status,70,1129,38,ink(sc),1);
  rr(40,1180,1000,250,28,'#ffffff');tx('This month\u2019s supplies',70,1228,30,NV,1);
- const ds=S.deliveries.filter(d=>mk(d.date)==mo).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const ds=act(S.deliveries).filter(d=>mk(d.date)==mo).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
  ds.slice(0,4).forEach((d,i)=>{const y=1278+i*40;tx(fmtD(d.date),70,y,28,NV);tx(d.qty+' bottle(s)',420,y,28,NV);tx(rs(d.amount),1010,y,28,NV,1,'right')});if(ds.length>4)tx('+ '+(ds.length-4)+' more supplies',70,1428,24,NV);
  tx('Thank you 🙏  Mineral Water Supply Management',W/2,1475,26,NV,0,'center');return cv}
 
@@ -1152,7 +1177,7 @@ function vOrder(){const e=editOrd?(S.orders||[]).find(x=>x.id==editOrd):null,r=r
  ${e?'<div class="row" style="margin-top:12px"><button class="wa" style="background:#527f9f;color:#ffffff" onclick="saveOrderEdit()">💾 Save Changes</button></div>':''}
  <div class="row" style="margin-top:12px"><button class="wa" onclick="sendOrder()">📲 Text on WhatsApp</button><button class="wa" style="background:#ff5533;color:#fff" onclick="orderImg()">🖼 Image on WhatsApp</button></div></div>
  <h2>Pending orders</h2><div class="card" id="olist">${ordList()}</div>`}
-function ordList(){const o=(S.orders||[]).slice().reverse();return o.map(x=>`<div class="item"><div><b>${esc(x.orderNo||('JUG-'+String(x.id).padStart(4,'0')))}</b> · ${fmtD(x.date)}<br><b>${x.qty} bottles</b> · <small>${esc(x.name||'')}${x.phone?' · '+esc(x.phone):''}${x.note?' · '+esc(x.note):''}</small></div><div><button class="sm" style="background:#27845e;color:#fff" onclick="reorderOrder(${x.id})">↻ Reorder</button><button class="sm d" onclick="cancelOrder(${x.id})">✕ Cancel</button></div></div>`).join('')||'<small>No pending orders.</small>'}
+function ordList(){const o=act(S.orders||[]).slice().reverse();return o.map(x=>`<div class="item"><div><b>${esc(x.orderNo||('JUG-'+String(x.id).padStart(4,'0')))}</b> · ${fmtD(x.date)}<br><b>${x.qty} bottles</b> · <small>${esc(x.name||'')}${x.phone?' · '+esc(x.phone):''}${x.note?' · '+esc(x.note):''}</small></div><div><button class="sm" style="background:#27845e;color:#fff" onclick="reorderOrder(${x.id})">↻ Reorder</button><button class="sm d" onclick="cancelOrder(${x.id})">✕ Cancel</button></div></div>`).join('')||'<small>No pending orders.</small>'}
 function suppliedList(){const o=(S.suppliedOrders||[]).slice().reverse().slice(0,12);return o.map(x=>`<div class="item"><div><b>${esc(x.orderNo||('JUG-'+String(x.id).padStart(4,'0')))}</b> · ${fmtD(x.date)}<br>${x.qty} bottles · <span class="tag Paid">Supplied</span><br><small>Supplied on ${fmtD(x.suppliedDate||x.date)}${x.name?' · '+esc(x.name):''}</small></div></div>`).join('')||'<small>No supplied orders yet.</small>'}
 function refreshOrders(){const e=$('olist');if(e)e.innerHTML=ordList()}
 function cancelOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;ask('Cancel order '+(o.orderNo||'')+'? This will remove it from pending orders. No supply record will be changed.',()=>{S.orders=S.orders.filter(x=>x.id!=id);if(editOrd==id)editOrd=null;if(reorderOrd==id)reorderOrd=null;save();render();toast('Order cancelled')})}
@@ -1162,7 +1187,7 @@ function oq(d){const e=$('oq'),v=Number(e.value)||0;e.value=Math.max(1,Math.min(
 function orderMsg(q,need,note,name,phone,upd,orderDate,orderNo){const NL=String.fromCharCode(10),B='```',R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join(NL),p=priceOn(today()),rows=[['Order No.',orderNo||''],['Bottles Required',q+' x 19L'],['Order Date',fmtD(orderDate||today())],['Current Rate',rs(p)],['Estimated Amount',rs(q*p)]];if(need)rows.splice(2,0,['Needed By',need]);if(phone)rows.unshift(['Mobile',phone]);if(name)rows.unshift(['Ordered By',name]);
  return ['Assalam-o-Alaikum 🌙','',upd?'✏️ *Updated Bottle Order*':'🛒 *New Bottle Order*','',B,R(rows,17),B].concat(note?['','📝 '+note]:[],['','Kindly deliver at your earliest convenience.','🙏 Thank you.']).join(NL)}
 function readOrder(nophone){const name=$('onm').value.trim(),ph=$('omb').value.trim(),q=intv($('oq').value,1,999),date=$('odate').value,orderNo=$('ono').value;if(!date){toast('Select order date');return null}if(!name){toast('Enter your name');return null}if(ph&&!/^\+?[0-9 -]{7,18}$/.test(ph)){toast('Enter a valid mobile number');return null}if(q===null){toast('Enter bottles between 1 and 999');return null}if(!nophone&&!S.supplier.phone){toast('Set supplier WhatsApp number in Settings');return null}return{name,phone:ph,q,date,orderNo,need:$('od').value,note:$('on').value.trim(),upd:!!editOrd,isReorder:!!reorderOrd}}
-function logOrder(o){S.orderer=o.name;S.ordererPhone=o.phone;const L=(S.orders=S.orders||[]),e=editOrd&&L.find(x=>x.id==editOrd);let saved;if(e){Object.assign(e,{orderNo:e.orderNo||('JUG-'+String(e.id).padStart(4,'0')),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone,edited:today()});saved=e}else{saved=o.isReorder?null:L.find(x=>x.date==o.date&&x.name==o.name&&(x.phone||'')==o.phone&&x.qty==o.q&&(x.need||'')==o.need&&(x.note||'')==o.note);if(!saved){const id=S.seq++;saved={id,orderNo:o.orderNo||nextOrderNo(),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone};L.push(saved);S.orderSeq=(S.orderSeq||1)+1}}o.orderNo=saved.orderNo;editOrd=null;reorderOrd=null;save();return saved}
+function logOrder(o){S.orderer=o.name;S.ordererPhone=o.phone;const L=(S.orders=S.orders||[]),e=editOrd&&L.find(x=>x.id==editOrd);let saved;if(e){Object.assign(e,{orderNo:e.orderNo||('JUG-'+String(e.id).padStart(4,'0')),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone,edited:today()});saved=e}else{saved=o.isReorder?null:L.find(x=>!x.a&&x.date==o.date&&x.name==o.name&&(x.phone||'')==o.phone&&x.qty==o.q&&(x.need||'')==o.need&&(x.note||'')==o.note);if(!saved){const id=S.seq++;saved={id,orderNo:o.orderNo||nextOrderNo(),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone};L.push(saved);S.orderSeq=(S.orderSeq||1)+1}}o.orderNo=saved.orderNo;editOrd=null;reorderOrd=null;save();return saved}
 function saveOrderEdit(){const o=readOrder(true);if(!o)return;logOrder(o);render();toast('Order updated')}
 function sendOrder(){const o=readOrder();if(!o)return;logOrder(o);const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(orderMsg(o.q,o.need,o.note,o.name,o.phone,o.upd,o.date,o.orderNo)),w=window.open(url,'_blank');
  if(!w)modal('<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="'+url+'" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>');o.upd?render():refreshOrders()}
@@ -1236,19 +1261,32 @@ const canDir=()=>typeof window.showDirectoryPicker==='function';
 const bk=()=>S.backup||(S.backup={mode:'off'});
 const bkTxt=()=>JSON.stringify(S,null,1);
 const hasData=()=>S.deliveries.length||S.payments.length||(S.orders||[]).length||(S.suppliedOrders||[]).length;
-function autoBackupSoon(){/* Manual backup keeps the experience simple for new users. */}
+let _abT=null,_abAsk=false;
+/* ---- Automatic backup: copies kept inside the app itself (no permission, no prompt, always works) ---- */
+const SNAPMAX=10;
+const getSnaps=async()=>{try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get('snaps');q.onsuccess=()=>{try{res(JSON.parse(q.result||'[]'))}catch(e){res([])}};q.onerror=()=>res([])})}catch(e){return[]}};
+const putSnaps=async a=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(JSON.stringify(a),'snaps');t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+/* label 'auto' = one rolling copy; other labels (before new month / erase / restore) are kept (last 10) */
+async function snapshot(label){try{const a=await getSnaps(),auto=label=='auto',txt=bkTxt();let L=a.filter(x=>!(auto&&x.label=='auto'));
+  L.unshift({t:new Date().toISOString(),label,sup:S.deliveries.length,pay:S.payments.length,ord:(S.orders||[]).length,data:txt});
+  const keep=[],other=[];L.forEach(x=>{if(x.label=='auto')keep.push(x);else if(other.length<SNAPMAX)other.push(x)});
+  await putSnaps([...keep,...other].sort((x,y)=>y.t.localeCompare(x.t)));return true}catch(e){return false}}
+/* one routine for every important moment: guaranteed in-app copy + best-effort copy to the chosen folder (never a prompt, never a download) */
+async function safeBackup(label){const ok=await snapshot(label);try{if(bk().mode=='folder'&&canDir())await backupNow(false)}catch(e){}return ok}
+function autoBackupSoon(){clearTimeout(_abT);_abT=setTimeout(async()=>{if(!hasData())return;await snapshot('auto');if(bk().mode=='folder'&&canDir())await backupNow(false);if(view=='set')fillSnaps()},2000)}
 async function dirReady(ask){const h=await hget();if(!h)return null;try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});return p==='granted'?h:null}catch(e){return null}}
-async function writeBackup(h){const txt=bkTxt();for(const n of['Jugnu-Water-Backup-latest.json','Jugnu-Water-Backup-'+today()+'.json']){const f=await h.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close()}
+async function writeBackup(h){const txt=bkTxt();for(const n of['Jugnu-Water-Backup-latest.json','Jugnu-Water-Backup-'+today()+'.json']){const f=await h.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close();if((await (await f.getFile()).text())!==txt)throw new Error('VerifyFailed')}
  const names=[];for await(const [n] of h.entries())if(/^Jugnu-Water-Backup-\d{4}-\d{2}-\d{2}\.json$/.test(n))names.push(n);names.sort();while(names.length>30){try{await h.removeEntry(names.shift())}catch(e){break}}}
 async function backupNow(manual){const b=bk();if(b.mode!='folder')return false;const fin=async s=>{b.status=s;await save(true);if(view=='set')render();return s=='ok'};
  try{if(!(await hget()))return fin('nohandle');const h=await dirReady(manual);if(!h)return fin('perm');await writeBackup(h);b.last=new Date().toISOString();return fin('ok')}catch(e){return fin('err:'+e.name)}}
-async function pickFolder(){try{const h=await window.showDirectoryPicker({id:'jugnu-water-backup',mode:'readwrite'});await hset(h);const b=bk();b.mode='folder';b.folder=h.name;await save(true);const ok=await backupNow(true);render();toast(ok?'Backup folder set: '+h.name:'Folder saved, but the first backup failed')}catch(e){if(e.name!='AbortError')toast('Could not use this folder ('+e.name+')')}}
+async function pickFolder(){try{const h=await window.showDirectoryPicker({id:'jugnu-water-backup',mode:'readwrite'});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await hset(h);const b=bk();b.mode='folder';b.folder=h.name;await save(true);const ok=await backupNow(true);render();toast(ok?'Backup folder set: '+h.name:'Folder saved, but the first backup failed')}catch(e){if(e.name!='AbortError')toast('Could not use this folder ('+e.name+')')}}
 async function manualBackup(){if(bk().mode=='folder'){const ok=await backupNow(true);toast(ok?'Backup saved to your folder':'Backup failed - choose the folder again')}else dlBackup(true)}
 function dlBackup(manual){const b=bk();b.last=new Date().toISOString();b.lastDay=today();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkTxt()],{type:'application/json'}));a.download='Jugnu-Water-Backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);save(true);if(manual)toast('Backup downloaded');if(view=='set')render()}
 async function stopBackup(){await hset(null);S.backup={mode:'off'};await save(true);render();toast('Auto backup turned off')}
 function startDownloadMode(){bk().mode='download';save(true);dlBackup(true)}
-async function bkGesture(e){}
-async function bkInit(){}
+/* if the browser dropped the folder permission, one tap re-allows it (browser rule: needs a user tap) */
+async function bkGesture(e){if(_abAsk)return;const b=bk();if(b.mode!='folder'||!canDir()||String(b.status||'')!='perm')return;_abAsk=true;try{await backupNow(true)}finally{_abAsk=false}}
+async function bkInit(){if(document.addEventListener)document.addEventListener('click',bkGesture,true);if(bk().mode=='folder'&&canDir()&&hasData())await backupNow(false)}
 function bkCard(){const b=bk(),m=b.mode,dir=canDir(),last=b.last?new Date(b.last).toLocaleString('en-GB'):'-',st=String(b.status||'');let body='';
  if(m=='folder'&&dir){const w=st=='perm'?'<p style="color:#527f9f;font-weight:600">⚠ Tap anywhere and press Allow when the browser asks.</p>':st=='nohandle'?'<p style="color:#527f9f;font-weight:600">⚠ Please choose the backup folder again.</p>':st.indexOf('err')==0?'<p class="bad">Backup problem ('+esc(st)+').</p>':'<p class="ok">✅ Auto backup is ON</p>';
   body=w+'<p>Folder: <b>'+esc(b.folder||'')+'</b><br>Last backup: <b>'+last+'</b></p>'}
@@ -1263,27 +1301,46 @@ function eraseStep2(){modal('<b style="color:var(--bad);font-size:18px">Final co
 function eraseChk(){const ok=$('ecf').value.trim().toUpperCase()==='ERASE',b=$('ebtn');b.disabled=!ok;b.style.opacity=ok?1:.5}
 async function eraseGo(){if(window._erasing)return;if($('ecf').value.trim().toUpperCase()!=='ERASE')return;window._erasing=true;
  try{const old=S.backup,ts=today()+'-'+new Date().toTimeString().slice(0,8).split(':').join('');
-  if(old&&old.mode=='folder'){let ok=false;try{const h=await dirReady(true);if(h){const f=await h.getFileHandle('Jugnu-Water-Backup-before-erase-'+ts+'.json',{create:true}),w=await f.createWritable();await w.write(bkTxt());await w.close();ok=true}}catch(e){}
-   if(!ok){closeM();toast('Safety copy could not be saved to the backup folder - nothing was erased');return}}
-  else if(old&&old.mode=='download'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkTxt()],{type:'application/json'}));a.download='Jugnu-Water-Backup-before-erase-'+ts+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+  modal('<b style="font-size:18px">💾 Saving backup...</b>');
+  if(!(await safeBackup('Before erase'))){closeM();toast('Backup failed - nothing was erased');return}
   const keep=old&&old.mode!='off'?{mode:old.mode,folder:old.folder,last:old.last,lastDay:old.lastDay,status:old.status}:null;
   S=fresh();if(keep)S.backup=keep;await save();closeM();render();toast('All data erased')}
  finally{window._erasing=false}}
 
 /* ---- settings ---- */
-function vSet(){const sp=S.supplier;return `<h1>Settings</h1>
+function vSet(){const sp=S.supplier;setTimeout(fillSnaps,0);return `<h1>Settings</h1>
  <div class="card"><b>Bottle price</b><p>Current: <b>${rs(priceOn(today()))}</b> <small>(previous supplies never change)</small></p>
  <div class="row"><div><label>New price (Rs.)</label><input type="number" id="np" min="1" step="1" inputmode="numeric"></div><div><label>Effective date</label><input type="date" id="ne" value="${today()}"></div></div>
  <button onclick="savePrice()">Save New Price</button>
  <h2>Price history</h2>${[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>`<div class="item"><span>${fmtD(p.effective)} → <b>${rs(p.price)}</b></span></div>`).join('')}</div>
  <div class="card"><b>Supplier (WhatsApp)</b><label>Supplier name</label><input id="sn" value="${esc(sp.name)}">
  <div class="row"><div style="flex:0 0 90px"><label>Country</label><input id="sc" value="+${esc(sp.cc)}"></div><div><label>WhatsApp number</label><input id="sph" type="tel" placeholder="3001234567" value="${esc(sp.phone)}"></div></div><button onclick="saveSup()">Save Supplier</button></div>
- <div class="card"><b>💾 Backup &amp; Restore</b><p style="color:var(--mu);font-size:14px">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin-bottom:0">Backup is saved as one file in your Downloads folder. Save it somewhere safe.</p></div>
+ ${backupCard()}
+ <div class="card"><b>🗓 Start New Month</b><p style="color:var(--mu);font-size:14px">Clears Dashboard, Supplies, Payments and Orders screens. Reports and backups keep all history.</p><button onclick="startNewMonthManual()">Start new month</button></div>
  <div class="card"><b style="color:var(--bad)">⚠ Data reset</b><p style="color:var(--mu);font-size:13px">Only use this if you want to remove all records from this device.</p><button class="d" onclick="eraseStep1()">Erase all data</button></div>
  <div class="card"><b>📱 Share App (QR Code)</b><p style="color:var(--mu);font-size:14px">Scan to open JUGNU Mineral Water. Download, print or share the QR code.</p><label>Application link used in the QR code</label><input id="aurl" value="${esc(appUrl())}" placeholder="https://jugnutechpk.github.io/jugnu-mineralwater/"><button class="s" onclick="saveAppUrl()">Save Link</button><button id="qrbtn" onclick="showQR()">Show QR Code</button></div>`}
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+async function fillSnaps(){const el=$('snaplist');if(!el)return;const a=await getSnaps();window._snaps=a;
+ el.innerHTML=a.length?a.map((x,i)=>'<div class="item"><div><b>'+esc(x.label=='auto'?'Latest automatic copy':x.label)+'</b><br><small>'+fmtT(x.t)+' · '+x.sup+' supplies · '+x.pay+' payments</small></div><button class="sm s" onclick="restoreSnap('+i+')">Restore</button></div>').join('')+'<button class="sm d" style="margin-top:10px" onclick="clearSnaps()">Delete automatic copies</button>':'<small>No copies yet - the first one is saved after your next change.</small>'}
+function restoreSnap(i){const x=(window._snaps||[])[i];if(x)doRestore(x.data)}
+function clearSnaps(){ask('Delete all automatic backup copies? (Your current records are not affected.)',async()=>{await putSnaps([]);fillSnaps();toast('Automatic copies deleted')})}
+const SEC='border-top:1px solid #dce6ed;margin-top:14px;padding-top:10px';
+function backupCard(){return '<div class="card" id="bkcard"><b style="font-size:17px">💾 Backup</b>'+
+ '<div style="margin-top:8px"><b>1. Automatic backup</b><p class="ok" style="margin:4px 0">✅ ON - saved after every change, and before New Month and Erase. Nothing to press.</p><div id="snaplist"><small>Loading...</small></div></div>'+
+ '<div style="'+SEC+'"><b>2. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
+ '<div style="'+SEC+'"><b>3. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
+function folderCard(){const b=bk(),f=b.mode=='folder'&&canDir(),st=String(b.status||''),last=b.last?new Date(b.last).toLocaleString('en-GB'):'-';let body;
+ if(!canDir())body='<p style="color:var(--mu);font-size:14px">This browser cannot pick a folder. All backups are saved to your <b>Downloads</b> folder.</p>';
+ else if(!f)body='<p style="color:var(--mu);font-size:14px"><b>Optional:</b> also save every backup to a folder on this device. Choose it once - after that copies are saved there automatically, with no prompts or downloads.</p><button onclick="pickFolder()">📁 Choose backup folder</button>';
+ else{const w=st=='perm'?'<p style="color:var(--warn);font-weight:600">⚠ Folder copy paused: tap anywhere in the app and press Allow once (automatic copies inside the app continue).</p>':st=='nohandle'?'<p style="color:var(--warn);font-weight:600">⚠ Folder not found - choose it again (automatic copies inside the app continue).</p>':st.indexOf('err')==0?'<p class="bad">Backup problem ('+esc(st)+')</p>':'<p class="ok">✅ Also saving to this folder automatically</p>';
+  body=w+'<p>Folder: <b>'+esc(b.folder||'')+'</b> <small>(the browser only shows the folder name, not its full path)</small><br>Last backup: <b>'+last+'</b></p><button onclick="pickFolder()">📁 Change folder</button><button class="s" onclick="stopBackup()">Remove folder</button>'}
+ return body}
 function savePrice(){const p=intv($('np').value,1,100000),e=$('ne').value;if(p===null||!e)return toast('Enter a valid price and date');setPrice(p,e);save();render();toast('Price saved')}
 function saveSup(){const ph=$('sph').value.replace(/\D/g,''),cc=$('sc').value.replace(/\D/g,'');if(ph&&ph.length<7)return toast('Number looks too short');if(!cc)return toast('Enter country code');S.supplier={name:$('sn').value.trim(),phone:ph,cc};save();toast('Supplier saved')}
-function backup(){dlBackup(true)}
+async function backup(){const b=bk();let msg;
+ if(b.mode=='folder'&&canDir()){const ok=await backupNow(true);msg=ok?'Backup saved to your backup folder':'Backup folder needs permission - tap Allow, or choose the folder again'}
+ else{dlBackup(true);msg='Backup downloaded (choose a backup folder in Settings for automatic backups)'}
+ toast(msg);if(view=='set')render()}
 function restoreUI(){modal(`<b>📂 Restore from Backup</b><p style="color:var(--mu);font-size:14px">Choose the JUGNU backup file you saved earlier. Your current records will be replaced after confirmation.</p><label>Select backup file</label><input type="file" accept=".json,application/json" onchange="rf(this.files[0])"><button class="s" onclick="closeM()">Cancel</button>`)}
 function rf(f){if(!f)return;f.text().then(t=>doRestore(t)).catch(()=>toast('Could not read this backup file'))}
 function validISODate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v}
@@ -1302,7 +1359,7 @@ function validateBackup(o){
  return true;
 }
 function doRestore(t){let o;try{o=JSON.parse(t);if(!validateBackup(o))throw new Error('invalid structure')}catch(e){return toast('Invalid backup file or damaged records')}
- ask('Replace ALL current data with this backup?',()=>{const next=Object.assign(fresh(),o);next.orders=Array.isArray(o.orders)?o.orders:[];next.suppliedOrders=Array.isArray(o.suppliedOrders)?o.suppliedOrders:[];const ids=[...next.deliveries,...next.payments,...next.prices,...next.orders,...next.suppliedOrders].map(x=>x.id||0);next.seq=Math.max(Number(next.seq)||1,...ids.map(x=>x+1));next.orderSeq=Math.max(Number(next.orderSeq)||1,...[...next.orders,...next.suppliedOrders].map(x=>{const m=String(x.orderNo||'').match(/(\d+)$/);return m?Number(m[1])+1:1}));S=next;save();render();toast('Restored')})}
+ ask('Replace ALL current data with this backup?',async()=>{await snapshot('Before restore');const next=Object.assign(fresh(),o);if(!(await hget()))next.backup={mode:'off'};next.orders=Array.isArray(o.orders)?o.orders:[];next.suppliedOrders=Array.isArray(o.suppliedOrders)?o.suppliedOrders:[];const ids=[...next.deliveries,...next.payments,...next.prices,...next.orders,...next.suppliedOrders].map(x=>x.id||0);next.seq=Math.max(Number(next.seq)||1,...ids.map(x=>x+1));next.orderSeq=Math.max(Number(next.orderSeq)||1,...[...next.orders,...next.suppliedOrders].map(x=>{const m=String(x.orderNo||'').match(/(\d+)$/);return m?Number(m[1])+1:1}));S=next;save();render();toast('Restored')})}
 function sample(){const c=mk(today()),[y,m]=c.split('-').map(Number),pm=m==1?(y-1)+'-12':y+'-'+pad(m-1);S=fresh();S.prices=[{id:1,effective:pm+'-01',price:100},{id:2,effective:c+'-03',price:120}];S.seq=10;
  [[pm+'-03',3],[pm+'-10',2],[pm+'-17',3],[pm+'-24',2]].forEach(([d,q])=>addDel({date:d,qty:q,price:100}));addPay({date:pm+'-28',amount:1000,note:'Cash'});
  [[c+'-01',3],[c+'-02',2],[c+'-03',3]].forEach(([d,q])=>addDel({date:d,qty:q,price:priceOn(d)}));addPay({date:c+'-05',amount:300,note:'Partial'});

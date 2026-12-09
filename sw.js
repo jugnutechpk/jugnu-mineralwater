@@ -1,5 +1,5 @@
 /* JUGNU Mineral Water – offline service worker */
-const CACHE = 'jugnu-water-v9';
+const CACHE = 'jugnu-water-v10';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon-32.png'];
 
 self.addEventListener('install', e => {

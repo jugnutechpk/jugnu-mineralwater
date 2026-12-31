@@ -1061,7 +1061,7 @@ function ask(msg,fn){window._fn=fn;modal(`<p>${esc(msg)}</p><button class="d" on
 
 /* ---- core logic ---- */
 function priceOn(d){const p=S.prices.filter(x=>x.effective<=d).sort((a,b)=>b.effective.localeCompare(a.effective)||b.id-a.id)[0];return p?Number(p.price):0}
-function addDel(o){const d={id:S.seq++,date:o.date,qty:o.qty,price:o.price,amount:o.qty*o.price,remarks:o.remarks||'',by:o.by||''};S.deliveries.push(d);return d}
+function addDel(o){const d={id:S.seq++,date:o.date,qty:o.qty,price:o.price,amount:o.qty*o.price,remarks:o.remarks||''};S.deliveries.push(d);return d}
 function addPay(o){const p={id:S.seq++,date:o.date,amount:o.amount,note:o.note||''};S.payments.push(p);return p}
 function setPrice(price,eff){S.prices.push({id:S.seq++,effective:eff,price})}
 const act=a=>a.filter(x=>!x.a);
@@ -1070,13 +1070,9 @@ function stats(m,all){const A=all?(x=>x):act,ds=A(S.deliveries).filter(d=>mk(d.d
 const allMonths=all=>{const A=all?(x=>x):act;return [...new Set([...A(S.deliveries).map(d=>mk(d.date)),...A(S.payments).map(p=>mk(p.date))])].sort().reverse()};
 const lastDel=()=>[...act(S.deliveries)].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
 const tag=s=>`<span class="tag ${s.split(' ')[0]=='No'?'None':s.split(' ')[0]}">${s}</span>`;
-function waMsg(){const l=lastDel();if(!l)return null;const s=stats(mk(l.date)),NL='\n',clean=t=>String(t).replace(/[*_~`]/g,'');
- const st=s.status=='Paid'?'✅ ادا شدہ':s.status=='Partially Paid'?'🟡 جزوی ادا':s.status=='Unpaid'?'🔴 ادا نہیں ہوا':'⚪ کوئی سپلائی نہیں';
- const done=l.by?clean(l.by)+' نے سپلائی مکمل کر دی ہے۔':'آپ نے سپلائی مکمل کر دی ہے۔';
- return ['السلام علیکم 🌙','','✅ *'+done+'*','',S.orderer?'🔴 *آرڈر دینے والا: '+clean(S.orderer)+'*':null,'','🚚 *سپلائی کی تفصیل*',
-  '📅 تاریخ: '+fmtD(l.date),'💧 وصول شدہ بوتلیں: '+l.qty+' × 19 لیٹر','💵 ریٹ فی بوتل: '+rs(l.price),'🧾 آج کی رقم: *'+rs(l.amount)+'*']
-  .concat(l.remarks?['','🟨 *ریمارکس:*','*'+clean(l.remarks)+'*']:[],['','📊 *ماہانہ خلاصہ*','کل بوتلیں: '+s.bottles,'ماہانہ بل: '+rs(s.bill),'ادا شدہ: '+rs(s.paid),'باقی رقم: *'+rs(s.bal)+'*'],s.excess?['زائد رقم (آگے منتقل نہیں): '+rs(s.excess)]:[],['','💰 *حالت:* '+st,'','🙏 شکریہ۔'])
-  .filter(x=>x!==null).join(NL)}
+function waMsg(){const l=lastDel();if(!l)return null;const s=stats(mk(l.date));
+ const R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join('\n'),B='```',nm=S.orderer?'🔴 *Of: '+S.orderer+'*\n':'',st=s.status=='Paid'?'✅ Paid':s.status=='Partially Paid'?'🟡 Partially Paid':s.status=='Unpaid'?'🔴 Unpaid':'⚪ '+s.status;
+ return `Assalam-o-Alaikum 🌙\n\n💧 *Home Water Supply Update*\n\n🚚 *Supply Details*\n${nm}${B}\n${R([['Date',fmtD(l.date)],['Bottles Received',l.qty],['Rate per Bottle',rs(l.price)],["Today's Amount",rs(l.amount)]],17)}\n${B}\n${l.remarks?'🟨 *REMARKS:*\n*'+l.remarks.replace(/\*/g,'')+'*\n':''}\n📊 *Monthly Summary*\n${B}\n${R([['Total Bottles',s.bottles],['Monthly Bill',rs(s.bill)],['Paid',rs(s.paid)],['Balance',rs(s.bal)],['Excess (not carried)',rs(s.excess)]],13)}\n${B}\n\n💰 *Status:* ${st}\n\n🙏 Thank you.`}
 function waNumber(){let n=(S.supplier.phone||'').replace(/\D/g,'').replace(/^0+/,'');const cc=(S.supplier.cc||'92').replace(/\D/g,'');if(n.startsWith(cc)&&n.length>10)n=n.slice(cc.length);return cc+n}
 function sendWA(){const m=waMsg();if(!m)return toast('Add a supply first');if(!S.supplier.phone)return toast('Set supplier WhatsApp number in Settings');
  const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(m);const w=window.open(url,'_blank');if(!w)modal(`<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="${url}" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>`)}
@@ -1110,16 +1106,16 @@ function vDel(){const e=edit?S.deliveries.find(d=>d.id==edit):null;const list=ac
  <label>Supply date</label><input type="date" id="dd" value="${e?e.date:today()}" onchange="${e?'':'dateCh()'}">
  <div class="row"><div><label>19L bottles</label><input type="number" id="dq" min="1" max="999" step="1" inputmode="numeric" value="${e?e.qty:''}" oninput="calc()"></div>
  <div><label>Price per bottle (Rs.)</label><input type="number" id="dp" min="1" step="1" inputmode="numeric" value="${e?e.price:priceOn(today())}" oninput="calc()"></div></div>
- <label>Total amount</label><input id="dt" readonly><label>Supplied by (name, optional)</label><input id="dby" maxlength="40" value="${e?esc(e.by||''):''}"><label>Remarks (optional)</label><input id="dr" maxlength="120" value="${e?esc(e.remarks):''}">
+ <label>Total amount</label><input id="dt" readonly><label>Remarks (optional)</label><input id="dr" maxlength="120" value="${e?esc(e.remarks):''}">
  <button onclick="saveDel()">${e?'Update Record':'Save Supply'}</button>${e?'<button class="s" onclick="go(\'del\')">Cancel</button>':''}</div>
  <div class="row" style="margin:0 0 6px"><button class="wa" onclick="sendWA()">📲 Text on WhatsApp</button><button class="wa" style="background:#ff5533;color:#fff" onclick="imgMenu()">🖼 Image on WhatsApp</button></div>
  <h2>Records</h2><input type="month" value="${selM}" onchange="selM=this.value||selM;render()">
- <div class="card">${list.map(d=>`<div class="item"><div><b>${fmtD(d.date)}</b> · ${d.qty} × ${rs(d.price)} = <b>${rs(d.amount)}</b><br><small>${d.by?'🚚 '+esc(d.by)+(d.remarks?' · ':''):''}${esc(d.remarks)}</small></div></div>`).join('')||'<small>No supplies in this month.</small>'}</div>`}
+ <div class="card">${list.map(d=>`<div class="item"><div><b>${fmtD(d.date)}</b> · ${d.qty} × ${rs(d.price)} = <b>${rs(d.amount)}</b><br><small>${esc(d.remarks)}</small></div></div>`).join('')||'<small>No supplies in this month.</small>'}</div>`}
 function dateCh(){$('dp').value=priceOn($('dd').value);calc()}
 function calc(){const q=Number($('dq').value),p=Number($('dp').value);$('dt').value=q>0&&p>0?rs(q*p):''}
 function saveDel(){const date=$('dd').value,qty=intv($('dq').value,1,999),price=intv($('dp').value,1,100000);
  if(!date)return toast('Select a date');if(qty===null)return toast('Bottles must be a whole number 1–999');if(price===null)return toast('Enter a valid price');
- const o={date,qty,price,remarks:$('dr').value.trim(),by:$('dby').value.trim()};
+ const o={date,qty,price,remarks:$('dr').value.trim()};
  if(edit){Object.assign(S.deliveries.find(d=>d.id==edit),o,{amount:qty*price});edit=null;toast('Record updated')}else{addDel(o);toast('Supply saved')}
  selM=mk(date);save();render()}
 
@@ -1211,16 +1207,8 @@ function cancelOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;a
 function reorderOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;editOrd=null;reorderOrd=id;render();scrollTo(0,0)}
 function editOrder(id){editOrd=id;reorderOrd=null;render();scrollTo(0,0)}
 function oq(d){const e=$('oq'),v=Number(e.value)||0;e.value=Math.max(1,Math.min(999,v+d))}
-function orderMsg(q,need,note,name,phone,upd,orderDate,orderNo){const NL='\n',clean=t=>String(t).replace(/[*_~`]/g,''),p=priceOn(today());
- const L=['السلام علیکم 🌙','',upd?'✏️ *بوتلوں کا آرڈر (تبدیل شدہ)*':'🛒 *بوتلوں کا نیا آرڈر*',''];
- if(orderNo)L.push('🔢 آرڈر نمبر: '+orderNo);
- if(name)L.push('👤 آرڈر دینے والا: '+clean(name));
- if(phone)L.push('📞 موبائل: '+clean(phone));
- L.push('💧 بوتلیں: *'+q+' × 19 لیٹر*','📅 آرڈر کی تاریخ: '+fmtD(orderDate||today()));
- if(need)L.push('⏰ درکار وقت: '+clean(need));
- L.push('💵 موجودہ ریٹ: '+rs(p),'🧾 اندازاً رقم: *'+rs(q*p)+'*');
- if(note)L.push('','🟨 *نوٹ:*','*'+clean(note)+'*');
- L.push('','براہِ مہربانی جلد از جلد بھجوا دیں۔','🙏 شکریہ۔');return L.join(NL)}
+function orderMsg(q,need,note,name,phone,upd,orderDate,orderNo){const NL=String.fromCharCode(10),B='```',R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join(NL),p=priceOn(today()),rows=[['Order No.',orderNo||''],['Bottles Required',q+' x 19L'],['Order Date',fmtD(orderDate||today())],['Current Rate',rs(p)],['Estimated Amount',rs(q*p)]];if(need)rows.splice(2,0,['Needed By',need]);if(phone)rows.unshift(['Mobile',phone]);if(name)rows.unshift(['Ordered By',name]);
+ return ['Assalam-o-Alaikum 🌙','',upd?'✏️ *Updated Bottle Order*':'🛒 *New Bottle Order*','',B,R(rows,17),B].concat(note?['','🟨 *NOTE:*','*'+String(note).replace(/\*/g,'')+'*']:[],['','Kindly deliver at your earliest convenience.','🙏 Thank you.']).join(NL)}
 function readOrder(nophone){const name=$('onm').value.trim(),ph=$('omb').value.trim(),q=intv($('oq').value,1,999),date=$('odate').value,orderNo=$('ono').value;if(!date){toast('Select order date');return null}if(!name){toast('Enter your name');return null}if(ph&&!/^\+?[0-9 -]{7,18}$/.test(ph)){toast('Enter a valid mobile number');return null}if(q===null){toast('Enter bottles between 1 and 999');return null}if(!nophone&&!S.supplier.phone){toast('Set supplier WhatsApp number in Settings');return null}return{name,phone:ph,q,date,orderNo,need:$('od').value,note:$('on').value.trim(),upd:!!editOrd,isReorder:!!reorderOrd}}
 function logOrder(o){S.orderer=o.name;S.ordererPhone=o.phone;const L=(S.orders=S.orders||[]),e=editOrd&&L.find(x=>x.id==editOrd);let saved;if(e){Object.assign(e,{orderNo:e.orderNo||('JUG-'+String(e.id).padStart(4,'0')),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone,edited:today()});saved=e}else{saved=o.isReorder?null:L.find(x=>!x.a&&x.date==o.date&&x.name==o.name&&(x.phone||'')==o.phone&&x.qty==o.q&&(x.need||'')==o.need&&(x.note||'')==o.note);if(!saved){const id=S.seq++;saved={id,orderNo:o.orderNo||nextOrderNo(),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone};L.push(saved);S.orderSeq=(S.orderSeq||1)+1}}o.orderNo=saved.orderNo;editOrd=null;reorderOrd=null;save();return saved}
 function saveOrderEdit(){const o=readOrder(true);if(!o)return;logOrder(o);render();toast('Order updated')}
@@ -1383,7 +1371,7 @@ function validISODate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))
 function validPositive(n){return typeof n==='number'&&Number.isFinite(n)&&n>0}
 function validateBackup(o){
  if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.deliveries)||!Array.isArray(o.payments)||!Array.isArray(o.prices))return false;
- if(o.deliveries.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!Number.isInteger(x.qty)||x.qty<1||x.qty>999||!validPositive(x.price)||!validPositive(x.amount)||x.amount!==x.qty*x.price||(x.remarks!=null&&typeof x.remarks!=='string')||(x.by!=null&&typeof x.by!=='string')))return false;
+ if(o.deliveries.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!Number.isInteger(x.qty)||x.qty<1||x.qty>999||!validPositive(x.price)||!validPositive(x.amount)||x.amount!==x.qty*x.price||(x.remarks!=null&&typeof x.remarks!=='string')))return false;
  if(o.payments.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!validPositive(x.amount)||(x.note!=null&&typeof x.note!=='string')))return false;
  if(o.prices.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.effective)||!validPositive(x.price)))return false;
  if(o.orders!=null&&(!Array.isArray(o.orders)||o.orders.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!Number.isInteger(x.qty)||x.qty<1||x.qty>999||(x.name!=null&&typeof x.name!=='string')||(x.phone!=null&&typeof x.phone!=='string')||(x.note!=null&&typeof x.note!=='string')||(x.need!=null&&typeof x.need!=='string'))))return false;
@@ -1400,7 +1388,7 @@ function sample(){const c=mk(today()),[y,m]=c.split('-').map(Number),pm=m==1?(y-
  [[pm+'-03',3],[pm+'-10',2],[pm+'-17',3],[pm+'-24',2]].forEach(([d,q])=>addDel({date:d,qty:q,price:100}));addPay({date:pm+'-28',amount:1000,note:'Cash'});
  [[c+'-01',3],[c+'-02',2],[c+'-03',3]].forEach(([d,q])=>addDel({date:d,qty:q,price:priceOn(d)}));addPay({date:c+'-05',amount:300,note:'Partial'});
  S.supplier={name:'Water Supplier',phone:'3001234567',cc:'92'};save();render();toast('Sample data loaded')}
-const APP_INFO={name:'JUGNU Mineral Water',file:'JUGNU_Mineral_Water_GitHub_B_Fixed_v23.zip',ver:'v23',date:'2026-12-29',cache:'jugnu-water-v10',by:'Jugnu Technology',notes:['Login page: JUGNU welcome page with Google sign-in','WhatsApp text messages in Urdu (order and supply)','Supplied by name on supplies']};
+const APP_INFO={name:'JUGNU Mineral Water',file:'JUGNU_Mineral_Water_GitHub_B_Fixed_v22.zip',ver:'v22',date:'2026-12-29',cache:'jugnu-water-v10',by:'Jugnu Technology',notes:['Login page: JUGNU welcome page with Google sign-in (same as other JUGNU apps)','Sign out in Settings']};
 function showAbout(){const i=APP_INFO,R=(k,v)=>`<div class="item"><small style="flex:0 0 auto">${k}</small><b style="text-align:right;min-width:0;overflow-wrap:anywhere">${esc(v)}</b></div>`;modal(`<b style="font-size:18px">ℹ️ About</b>${R('App name',i.name)}${R('File name',i.file)}${R('Version',i.ver)}${R('Update date',fmtD(i.date))}${R('Developed by',i.by)}<p style="margin:10px 0 4px"><b>What's new in ${esc(i.ver)}</b></p>${i.notes.map(n=>'<div style="font-size:14px">• '+esc(n)+'</div>').join('')}<button class="s" onclick="closeM()">Close</button>`)}
 function dateize(){document.querySelectorAll('#app input[type=date]').forEach(i=>{if(i.dataset.dz)return;i.dataset.dz=1;const w=document.createElement('div'),v=document.createElement('div');w.style.cssText='position:relative';v.className='dfmt';v.style.cssText='width:100%;min-height:50px;padding:13px;border-radius:10px;border:1px solid #bfd0dd;background:#f7fafc;color:#101820;font:inherit;display:flex;justify-content:space-between;align-items:center';const u=()=>{v.innerHTML='<span>'+(i.value?fmtD(i.value):'dd-mm-yyyy')+'</span><span>📅</span>'};i.parentNode.insertBefore(w,i);w.appendChild(v);w.appendChild(i);i.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer';i.addEventListener('input',u);i.addEventListener('change',u);i.addEventListener('click',()=>{try{i.showPicker()}catch(e){}});u()})}
 function selfTest(){const bak=S,res=[],t=(n,ok)=>res.push(`<div class="${ok?'ok':'bad'}">${ok?'✔':'✖'} ${n}</div>`);

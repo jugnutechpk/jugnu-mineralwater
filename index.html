@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mineral Water Supply Management</title>
+<meta name="application-name" content="Water Supply"><meta name="apple-mobile-web-app-title" content="Water Supply"><meta name="theme-color" content="#243b50">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#e5edf3;--card:#ffffff;--c2:#dce8f1;--gold:#527f9f;--tx:#263b4d;--mu:#657d90;--ok:#25845e;--warn:#b9781d;--bad:#c94f55;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:84px}
+main{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 10px;color:var(--gold)}h2{font-size:17px;margin:18px 0 8px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid #c6d6e3;border-radius:14px;padding:14px;margin-bottom:10px}
+.stat small{color:var(--mu);display:block}.stat b{font-size:21px;color:var(--gold)}
+label{display:block;color:var(--mu);font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #b8ccdc;background:#f5f8fb;color:var(--tx);font:inherit}
+button{padding:14px 18px;border:0;border-radius:12px;font:inherit;font-weight:600;background:#527f9f;color:#ffffff;cursor:pointer;margin:8px 8px 0 0}
+button.s{background:#547f9f;color:#fff}button.d{background:#ff4d4d;color:#fff}button.sm{padding:8px 12px;margin:0 6px 0 0;font-size:14px}
+button.wa{background:#22e06b;color:#04230f;width:100%;font-size:14px;padding:12px 6px;margin:0}
+.row{display:flex;gap:10px}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#dce8f1;border-top:1px solid #c6d6e3;display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:150px;background:none;color:var(--mu);margin:0;padding:8px 2px;font-size:11px;border-radius:10px}
+nav button.on{color:var(--gold);background:var(--card)}nav span{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #c6d6e3}th{color:var(--gold)}
+.tw{overflow-x:auto}.r{text-align:right}
+.tag{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;color:#06210f}.Paid{background:var(--ok)}.Partially{background:var(--warn)}.Unpaid{background:var(--bad)}.None{background:var(--mu)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #c6d6e3}.item small{color:var(--mu)}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;padding:14px}
+#modal>div{background:var(--card);border-radius:14px;padding:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--gold);color:#ffffff;padding:10px 18px;border-radius:99px;font-weight:600;display:none;z-index:10}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+#cr{position:fixed;left:0;right:0;bottom:0;height:34px;background:#fff3c4;color:#365873;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;z-index:4;padding:0 14px env(safe-area-inset-bottom,0px)}.nb{display:none}nav{bottom:34px}body{padding-bottom:130px}
+.nl #cr{height:64px;justify-content:flex-start;font-size:13px;line-height:1.25}.nl .nb{display:inline}.nl nav{bottom:64px}.nl body{padding-bottom:170px}
+@media print{body{background:#fff;color:#000}nav,#cr,.noprint,button{display:none!important}.card{background:#fff;border-color:#ccc}th,h1,h2{color:#000}td,th{border-color:#ccc}}
+#qrprint{display:none}
+@media print{body.qrp main,body.qrp nav,body.qrp #cr,body.qrp #modal,body.qrp #toast{display:none!important}body.qrp{padding:0!important}body.qrp #qrprint{display:block!important;text-align:center}body.qrp #qrprint img{width:100%;max-width:170mm;height:auto}}
+button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.38),0 8px 14px rgba(0,0,0,.30);transition:transform .08s ease,box-shadow .08s ease,filter .08s ease}
+button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.10) 50%,rgba(0,0,0,.06) 100%);pointer-events:none}
+button:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.3),inset 0 3px 8px rgba(0,0,0,.22);}
+button:active::before{background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.16))}button:active,nav button:active{filter:none!important}
+button.sm{box-shadow:0 2px 0 rgba(0,0,0,.38),0 4px 8px rgba(0,0,0,.25)}button.sm:active{box-shadow:0 0 0 rgba(0,0,0,.38),inset 0 2px 5px rgba(0,0,0,.35)}
+button .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rp .5s ease-out forwards;pointer-events:none}
+@keyframes rp{to{transform:scale(2.4);opacity:0}}
+nav{gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{background:#547f9f;color:#fff;border-radius:12px;padding:7px 2px 6px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.45),0 5px 9px rgba(0,0,0,.30)}
+nav button::before{display:block}
+nav button.on{background:#527f9f;color:#ffffff}
+nav button:active{transform:translateY(2px) scale(.96);box-shadow:0 1px 0 rgba(0,0,0,.45),inset 0 3px 7px rgba(0,0,0,.25);}
+.tile{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:58px;margin:0;padding:10px 8px;font-size:14px;line-height:1.2;text-align:left;border-radius:16px}
+.tile .ti{font-size:24px;line-height:1;flex:0 0 auto}.tile .tl{display:block}
+.tile .ti,.tile .tl{position:relative;z-index:1}
+.tile:active{filter:saturate(1.8)}.tile:active::before{mix-blend-mode:normal;background:rgba(255,255,255,.18)}
+@media print{button{box-shadow:none!important}}
+
+/* JUGNU Smoke Blue theme refresh */
+body{background:var(--bg);color:var(--tx)}
+.card{background:var(--card);border-color:#cbd9e4;box-shadow:0 4px 14px rgba(55,86,111,.08)}
+h1,h2,th,.stat b{color:#527f9f}
+label,.stat small,.item small{color:#657d90}
+input,select,textarea{background:#f7fafc;color:#263b4d;border-color:#bfd0dd}
+input:focus,select:focus,textarea:focus{outline:2px solid #8eafc5;border-color:#527f9f}
+button{background:#527f9f;color:#fff;box-shadow:0 3px 0 #365873,0 6px 12px rgba(54,88,115,.16)}
+button.s{background:#dce8f1;color:#365873;box-shadow:0 3px 0 #b8cbd9,0 6px 12px rgba(54,88,115,.12)}
+button.d{background:#c94f55;color:#fff;box-shadow:0 3px 0 #96383e,0 6px 12px rgba(150,56,62,.14)}
+button.wa{background:#25845e;color:#fff}
+nav{background:#f4f8fb;border-top:1px solid #cbd9e4;box-shadow:0 -5px 18px rgba(54,88,115,.08)}
+nav button{background:#e2ecf3;color:#526e83;box-shadow:0 2px 0 #c1d2df,0 4px 8px rgba(54,88,115,.10)}
+nav button.on{background:#527f9f;color:#fff}
+.item{border-bottom-color:#dce6ed}
+th,td{border-bottom-color:#dce6ed}
+#modal{background:rgba(35,57,75,.42)}
+#modal>div{background:#fff;border:1px solid #cbd9e4;box-shadow:0 18px 55px rgba(35,57,75,.22)}
+#toast{background:#365873;color:#fff}
+#cr{background:#dce8f1;color:#365873}
+.tag{color:#fff}.Paid{background:#25845e}.Partially{background:#b9781d}.Unpaid{background:#c94f55}.None{background:#8096a8}
+@media print{body{background:#fff;color:#263b4d}.card{background:#fff}h1,h2,th{color:#365873}}
+
+
+/* JUGNU Smoke Blue – stronger contrast and dark navigation */
+:root{--tx:#101820;--mu:#263746;--gold:#365f7c}
+body{color:#101820}
+#app{color:#101820}
+#app h1{background:linear-gradient(135deg,#1c3042 0%,#304f68 100%);color:#fff!important;padding:16px 18px;margin:0 -14px 14px;border-radius:0 0 16px 16px;box-shadow:0 5px 14px rgba(13,31,47,.22);border-bottom:3px solid #789bb4}
+#app h2{color:#152330!important}
+#app p,#app b,#app strong,#app td,#app label,#app .item,#app .stat small{color:#101820}
+#app small{color:#263746}
+#app .stat b{color:#173b56}
+#app input,#app select,#app textarea{color:#101820}
+#app input::placeholder,#app textarea::placeholder{color:#596b79;opacity:1}
+#app th{color:#244b68}
+nav{background:linear-gradient(180deg,#263d51 0%,#142536 100%);border-top:1px solid #49647a;box-shadow:0 -7px 20px rgba(9,24,37,.28)}
+nav button{background:linear-gradient(180deg,#506b81 0%,#30495f 100%);color:#f1f5f8;border:1px solid rgba(255,255,255,.13);box-shadow:0 3px 0 #101e2a,0 5px 10px rgba(0,0,0,.28)}
+nav button.on{background:linear-gradient(180deg,#9bb9ce 0%,#668aa5 100%);color:#102334;border:1px solid #c1d5e3;box-shadow:0 3px 0 #38566d,0 5px 12px rgba(0,0,0,.25);font-weight:800}
+nav button span{color:inherit}
+#cr{background:#d2e0e9;color:#142c3e;border-top:1px solid #aabfce}
+#toast{background:#172d40;color:#fff}
+@media print{#app h1{background:#fff!important;color:#000!important;box-shadow:none;border-bottom:1px solid #aaa}}
+
+nav button[onclick="go('ord')"]>span:not(.rp){font-size:0;display:block;width:34px;height:26px;margin:0 auto 2px;border-radius:9px;background:#f4f8fb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23365f7c' d='M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2h3l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 6H6.2L5.7 3.6A1 1 0 0 0 4.7 2.8H1z'/></svg>") center/20px 20px no-repeat;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* Navigation buttons: same icon chip on every tab, readable in normal / active / pressed state */
+nav button>span:not(.rp){display:flex;align-items:center;justify-content:center;width:38px;height:28px;margin:0 auto 3px;border-radius:9px;background:#f4f8fb;box-shadow:0 1px 2px rgba(0,0,0,.25);position:relative;z-index:1}
+nav button>span.rp{display:block;font-size:0;background:rgba(255,255,255,.35)}
+nav button.on>span:not(.rp){background-color:#fff;box-shadow:0 0 0 2px #365f7c,0 2px 4px rgba(0,0,0,.25)}
+nav button{font-size:10px;letter-spacing:-.1px;padding:7px 1px 6px;min-width:0;line-height:1.15}
+nav button:active{filter:none!important;background:linear-gradient(180deg,#5f7d94 0%,#3b5870 100%);color:#fff}
+nav button.on:active{background:linear-gradient(180deg,#9bb9ce 0%,#668aa5 100%);color:#102334}
+nav button:active::before{background:rgba(255,255,255,.14)!important}
+nav button:active>span:not(.rp){transform:scale(.94)}
+
+/* Emboss + push/pull action for ALL buttons (visual only) */
+html body button,html body nav button{
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.28),inset 2px 0 3px rgba(255,255,255,.18),inset -2px 0 3px rgba(0,0,0,.14),0 4px 0 rgba(0,0,0,.32),0 8px 14px rgba(0,0,0,.24)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.35);
+ transform:translateY(0) scale(1);
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s cubic-bezier(.34,1.56,.64,1),filter .15s ease!important}
+html body button.d{text-shadow:0 -1px 0 rgba(0,0,0,.35)}
+html body button.sm,html body nav button{
+ box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.26),0 3px 0 rgba(0,0,0,.32),0 5px 9px rgba(0,0,0,.22)!important}
+html body button:hover:not(:active):not(:disabled){transform:translateY(-1px)}
+html body button:active,html body nav button:active{
+ transform:translateY(4px) scale(.96)!important;
+ box-shadow:inset 0 4px 9px rgba(0,0,0,.42),inset 0 -1px 0 rgba(255,255,255,.25),0 0 0 rgba(0,0,0,0)!important;
+ transition:transform .06s ease-out,box-shadow .06s ease-out!important}
+html body button.sm:active{transform:translateY(3px) scale(.96)!important}
+html body button:disabled{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.2),0 2px 0 rgba(0,0,0,.25)!important}
+@media print{html body button{box-shadow:none!important}}
+
+/* Login page: JUGNU welcome page + Google sign-in (Firebase) */
+#login{position:fixed;inset:0;z-index:30;overflow:hidden;background:linear-gradient(#030b1f,#0b2a4a 55%,#082a44)}
+@media print{#login{display:none!important}}
+</style></head><body>
+<main id="app"></main>
+<nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div><div id="login"></div><script>try{if(localStorage.getItem("jugnu_uid"))document.getElementById("login").style.display="none"}catch(e){}</script>
+<script>
+/* QRCode for JavaScript - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var QRLib=(function(){var M={};function d(n,f){var module={exports:{}};f(module,function(x){return M[x.replace("./","")]});M[n]=module.exports}
+d("QRMode",function(module,require){
+module.exports = {
+MODE_NUMBER :       1 << 0,
+MODE_ALPHA_NUM :    1 << 1,
+MODE_8BIT_BYTE :    1 << 2,
+MODE_KANJI :        1 << 3
+};
+});
+d("QRErrorCorrectLevel",function(module,require){
+module.exports = {
+L : 1,
+M : 0,
+Q : 3,
+H : 2
+};
+});
+d("QRMaskPattern",function(module,require){
+module.exports = {
+PATTERN000 : 0,
+PATTERN001 : 1,
+PATTERN010 : 2,
+PATTERN011 : 3,
+PATTERN100 : 4,
+PATTERN101 : 5,
+PATTERN110 : 6,
+PATTERN111 : 7
+};
+});
+d("QRMath",function(module,require){
+var QRMath = {
+glog : function(n) {
+if (n < 1) {
+throw new Error("glog(" + n + ")");
+}
+return QRMath.LOG_TABLE[n];
+},
+gexp : function(n) {
+while (n < 0) {
+n += 255;
+}
+while (n >= 256) {
+n -= 255;
+}
+return QRMath.EXP_TABLE[n];
+},
+EXP_TABLE : new Array(256),
+LOG_TABLE : new Array(256)
+};
+for (var i = 0; i < 8; i++) {
+QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+^ QRMath.EXP_TABLE[i - 5]
+^ QRMath.EXP_TABLE[i - 6]
+^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+module.exports = QRMath;
+});
+d("QRPolynomial",function(module,require){
+var QRMath = require('./QRMath');
+function QRPolynomial(num, shift) {
+if (num.length === undefined) {
+throw new Error(num.length + "/" + shift);
+}
+var offset = 0;
+while (offset < num.length && num[offset] === 0) {
+offset++;
+}
+this.num = new Array(num.length - offset + shift);
+for (var i = 0; i < num.length - offset; i++) {
+this.num[i] = num[i + offset];
+}
+}
+QRPolynomial.prototype = {
+get : function(index) {
+return this.num[index];
+},
+getLength : function() {
+return this.num.length;
+},
+multiply : function(e) {
+var num = new Array(this.getLength() + e.getLength() - 1);
+for (var i = 0; i < this.getLength(); i++) {
+for (var j = 0; j < e.getLength(); j++) {
+num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+}
+}
+return new QRPolynomial(num, 0);
+},
+mod : function(e) {
+if (this.getLength() - e.getLength() < 0) {
+return this;
+}
+var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+var num = new Array(this.getLength() );
+for (var i = 0; i < this.getLength(); i++) {
+num[i] = this.get(i);
+}
+for (var x = 0; x < e.getLength(); x++) {
+num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+}
+return new QRPolynomial(num, 0).mod(e);
+}
+};
+module.exports = QRPolynomial;
+});
+d("QRRSBlock",function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+function QRRSBlock(totalCount, dataCount) {
+this.totalCount = totalCount;
+this.dataCount  = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+[1, 26, 19],
+[1, 26, 16],
+[1, 26, 13],
+[1, 26, 9],
+[1, 44, 34],
+[1, 44, 28],
+[1, 44, 22],
+[1, 44, 16],
+[1, 70, 55],
+[1, 70, 44],
+[2, 35, 17],
+[2, 35, 13],
+[1, 100, 80],
+[2, 50, 32],
+[2, 50, 24],
+[4, 25, 9],
+[1, 134, 108],
+[2, 67, 43],
+[2, 33, 15, 2, 34, 16],
+[2, 33, 11, 2, 34, 12],
+[2, 86, 68],
+[4, 43, 27],
+[4, 43, 19],
+[4, 43, 15],
+[2, 98, 78],
+[4, 49, 31],
+[2, 32, 14, 4, 33, 15],
+[4, 39, 13, 1, 40, 14],
+[2, 121, 97],
+[2, 60, 38, 2, 61, 39],
+[4, 40, 18, 2, 41, 19],
+[4, 40, 14, 2, 41, 15],
+[2, 146, 116],
+[3, 58, 36, 2, 59, 37],
+[4, 36, 16, 4, 37, 17],
+[4, 36, 12, 4, 37, 13],
+[2, 86, 68, 2, 87, 69],
+[4, 69, 43, 1, 70, 44],
+[6, 43, 19, 2, 44, 20],
+[6, 43, 15, 2, 44, 16],
+[4, 101, 81],
+[1, 80, 50, 4, 81, 51],
+[4, 50, 22, 4, 51, 23],
+[3, 36, 12, 8, 37, 13],
+[2, 116, 92, 2, 117, 93],
+[6, 58, 36, 2, 59, 37],
+[4, 46, 20, 6, 47, 21],
+[7, 42, 14, 4, 43, 15],
+[4, 133, 107],
+[8, 59, 37, 1, 60, 38],
+[8, 44, 20, 4, 45, 21],
+[12, 33, 11, 4, 34, 12],
+[3, 145, 115, 1, 146, 116],
+[4, 64, 40, 5, 65, 41],
+[11, 36, 16, 5, 37, 17],
+[11, 36, 12, 5, 37, 13],
+[5, 109, 87, 1, 110, 88],
+[5, 65, 41, 5, 66, 42],
+[5, 54, 24, 7, 55, 25],
+[11, 36, 12],
+[5, 122, 98, 1, 123, 99],
+[7, 73, 45, 3, 74, 46],
+[15, 43, 19, 2, 44, 20],
+[3, 45, 15, 13, 46, 16],
+[1, 135, 107, 5, 136, 108],
+[10, 74, 46, 1, 75, 47],
+[1, 50, 22, 15, 51, 23],
+[2, 42, 14, 17, 43, 15],
+[5, 150, 120, 1, 151, 121],
+[9, 69, 43, 4, 70, 44],
+[17, 50, 22, 1, 51, 23],
+[2, 42, 14, 19, 43, 15],
+[3, 141, 113, 4, 142, 114],
+[3, 70, 44, 11, 71, 45],
+[17, 47, 21, 4, 48, 22],
+[9, 39, 13, 16, 40, 14],
+[3, 135, 107, 5, 136, 108],
+[3, 67, 41, 13, 68, 42],
+[15, 54, 24, 5, 55, 25],
+[15, 43, 15, 10, 44, 16],
+[4, 144, 116, 4, 145, 117],
+[17, 68, 42],
+[17, 50, 22, 6, 51, 23],
+[19, 46, 16, 6, 47, 17],
+[2, 139, 111, 7, 140, 112],
+[17, 74, 46],
+[7, 54, 24, 16, 55, 25],
+[34, 37, 13],
+[4, 151, 121, 5, 152, 122],
+[4, 75, 47, 14, 76, 48],
+[11, 54, 24, 14, 55, 25],
+[16, 45, 15, 14, 46, 16],
+[6, 147, 117, 4, 148, 118],
+[6, 73, 45, 14, 74, 46],
+[11, 54, 24, 16, 55, 25],
+[30, 46, 16, 2, 47, 17],
+[8, 132, 106, 4, 133, 107],
+[8, 75, 47, 13, 76, 48],
+[7, 54, 24, 22, 55, 25],
+[22, 45, 15, 13, 46, 16],
+[10, 142, 114, 2, 143, 115],
+[19, 74, 46, 4, 75, 47],
+[28, 50, 22, 6, 51, 23],
+[33, 46, 16, 4, 47, 17],
+[8, 152, 122, 4, 153, 123],
+[22, 73, 45, 3, 74, 46],
+[8, 53, 23, 26, 54, 24],
+[12, 45, 15, 28, 46, 16],
+[3, 147, 117, 10, 148, 118],
+[3, 73, 45, 23, 74, 46],
+[4, 54, 24, 31, 55, 25],
+[11, 45, 15, 31, 46, 16],
+[7, 146, 116, 7, 147, 117],
+[21, 73, 45, 7, 74, 46],
+[1, 53, 23, 37, 54, 24],
+[19, 45, 15, 26, 46, 16],
+[5, 145, 115, 10, 146, 116],
+[19, 75, 47, 10, 76, 48],
+[15, 54, 24, 25, 55, 25],
+[23, 45, 15, 25, 46, 16],
+[13, 145, 115, 3, 146, 116],
+[2, 74, 46, 29, 75, 47],
+[42, 54, 24, 1, 55, 25],
+[23, 45, 15, 28, 46, 16],
+[17, 145, 115],
+[10, 74, 46, 23, 75, 47],
+[10, 54, 24, 35, 55, 25],
+[19, 45, 15, 35, 46, 16],
+[17, 145, 115, 1, 146, 116],
+[14, 74, 46, 21, 75, 47],
+[29, 54, 24, 19, 55, 25],
+[11, 45, 15, 46, 46, 16],
+[13, 145, 115, 6, 146, 116],
+[14, 74, 46, 23, 75, 47],
+[44, 54, 24, 7, 55, 25],
+[59, 46, 16, 1, 47, 17],
+[12, 151, 121, 7, 152, 122],
+[12, 75, 47, 26, 76, 48],
+[39, 54, 24, 14, 55, 25],
+[22, 45, 15, 41, 46, 16],
+[6, 151, 121, 14, 152, 122],
+[6, 75, 47, 34, 76, 48],
+[46, 54, 24, 10, 55, 25],
+[2, 45, 15, 64, 46, 16],
+[17, 152, 122, 4, 153, 123],
+[29, 74, 46, 14, 75, 47],
+[49, 54, 24, 10, 55, 25],
+[24, 45, 15, 46, 46, 16],
+[4, 152, 122, 18, 153, 123],
+[13, 74, 46, 32, 75, 47],
+[48, 54, 24, 14, 55, 25],
+[42, 45, 15, 32, 46, 16],
+[20, 147, 117, 4, 148, 118],
+[40, 75, 47, 7, 76, 48],
+[43, 54, 24, 22, 55, 25],
+[10, 45, 15, 67, 46, 16],
+[19, 148, 118, 6, 149, 119],
+[18, 75, 47, 31, 76, 48],
+[34, 54, 24, 34, 55, 25],
+[20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+if (rsBlock === undefined) {
+throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+}
+var length = rsBlock.length / 3;
+var list = [];
+for (var i = 0; i < length; i++) {
+var count = rsBlock[i * 3 + 0];
+var totalCount = rsBlock[i * 3 + 1];
+var dataCount  = rsBlock[i * 3 + 2];
+for (var j = 0; j < count; j++) {
+list.push(new QRRSBlock(totalCount, dataCount) );
+}
+}
+return list;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+switch(errorCorrectLevel) {
+case QRErrorCorrectLevel.L :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+case QRErrorCorrectLevel.M :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+case QRErrorCorrectLevel.Q :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+case QRErrorCorrectLevel.H :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+default :
+return undefined;
+}
+};
+module.exports = QRRSBlock;
+});
+d("QRBitBuffer",function(module,require){
+function QRBitBuffer() {
+this.buffer = [];
+this.length = 0;
+}
+QRBitBuffer.prototype = {
+get : function(index) {
+var bufIndex = Math.floor(index / 8);
+return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+},
+put : function(num, length) {
+for (var i = 0; i < length; i++) {
+this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+}
+},
+getLengthInBits : function() {
+return this.length;
+},
+putBit : function(bit) {
+var bufIndex = Math.floor(this.length / 8);
+if (this.buffer.length <= bufIndex) {
+this.buffer.push(0);
+}
+if (bit) {
+this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+}
+this.length++;
+}
+};
+module.exports = QRBitBuffer;
+});
+d("QR8bitByte",function(module,require){
+var QRMode = require('./QRMode');
+function QR8bitByte(data) {
+this.mode = QRMode.MODE_8BIT_BYTE;
+this.data = data;
+}
+QR8bitByte.prototype = {
+getLength : function() {
+return this.data.length;
+},
+write : function(buffer) {
+for (var i = 0; i < this.data.length; i++) {
+buffer.put(this.data.charCodeAt(i), 8);
+}
+}
+};
+module.exports = QR8bitByte;
+});
+d("QRUtil",function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+var QRUtil = {
+PATTERN_POSITION_TABLE : [
+[],
+[6, 18],
+[6, 22],
+[6, 26],
+[6, 30],
+[6, 34],
+[6, 22, 38],
+[6, 24, 42],
+[6, 26, 46],
+[6, 28, 50],
+[6, 30, 54],
+[6, 32, 58],
+[6, 34, 62],
+[6, 26, 46, 66],
+[6, 26, 48, 70],
+[6, 26, 50, 74],
+[6, 30, 54, 78],
+[6, 30, 56, 82],
+[6, 30, 58, 86],
+[6, 34, 62, 90],
+[6, 28, 50, 72, 94],
+[6, 26, 50, 74, 98],
+[6, 30, 54, 78, 102],
+[6, 28, 54, 80, 106],
+[6, 32, 58, 84, 110],
+[6, 30, 58, 86, 114],
+[6, 34, 62, 90, 118],
+[6, 26, 50, 74, 98, 122],
+[6, 30, 54, 78, 102, 126],
+[6, 26, 52, 78, 104, 130],
+[6, 30, 56, 82, 108, 134],
+[6, 34, 60, 86, 112, 138],
+[6, 30, 58, 86, 114, 142],
+[6, 34, 62, 90, 118, 146],
+[6, 30, 54, 78, 102, 126, 150],
+[6, 24, 50, 76, 102, 128, 154],
+[6, 28, 54, 80, 106, 132, 158],
+[6, 32, 58, 84, 110, 136, 162],
+[6, 26, 54, 82, 110, 138, 166],
+[6, 30, 58, 86, 114, 142, 170]
+],
+G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+getBCHTypeInfo : function(data) {
+var d = data << 10;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );
+}
+return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+},
+getBCHTypeNumber : function(data) {
+var d = data << 12;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );
+}
+return (data << 12) | d;
+},
+getBCHDigit : function(data) {
+var digit = 0;
+while (data !== 0) {
+digit++;
+data >>>= 1;
+}
+return digit;
+},
+getPatternPosition : function(typeNumber) {
+return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+},
+getMask : function(maskPattern, i, j) {
+switch (maskPattern) {
+case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+default :
+throw new Error("bad maskPattern:" + maskPattern);
+}
+},
+getErrorCorrectPolynomial : function(errorCorrectLength) {
+var a = new QRPolynomial([1], 0);
+for (var i = 0; i < errorCorrectLength; i++) {
+a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+}
+return a;
+},
+getLengthInBits : function(mode, type) {
+if (1 <= type && type < 10) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 10;
+case QRMode.MODE_ALPHA_NUM  : return 9;
+case QRMode.MODE_8BIT_BYTE  : return 8;
+case QRMode.MODE_KANJI      : return 8;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 27) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 12;
+case QRMode.MODE_ALPHA_NUM  : return 11;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 10;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 41) {
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 14;
+case QRMode.MODE_ALPHA_NUM  : return 13;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 12;
+default :
+throw new Error("mode:" + mode);
+}
+} else {
+throw new Error("type:" + type);
+}
+},
+getLostPoint : function(qrCode) {
+var moduleCount = qrCode.getModuleCount();
+var lostPoint = 0;
+var row = 0;
+var col = 0;
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount; col++) {
+var sameCount = 0;
+var dark = qrCode.isDark(row, col);
+for (var r = -1; r <= 1; r++) {
+if (row + r < 0 || moduleCount <= row + r) {
+continue;
+}
+for (var c = -1; c <= 1; c++) {
+if (col + c < 0 || moduleCount <= col + c) {
+continue;
+}
+if (r === 0 && c === 0) {
+continue;
+}
+if (dark === qrCode.isDark(row + r, col + c) ) {
+sameCount++;
+}
+}
+}
+if (sameCount > 5) {
+lostPoint += (3 + sameCount - 5);
+}
+}
+}
+for (row = 0; row < moduleCount - 1; row++) {
+for (col = 0; col < moduleCount - 1; col++) {
+var count = 0;
+if (qrCode.isDark(row,     col    ) ) count++;
+if (qrCode.isDark(row + 1, col    ) ) count++;
+if (qrCode.isDark(row,     col + 1) ) count++;
+if (qrCode.isDark(row + 1, col + 1) ) count++;
+if (count === 0 || count === 4) {
+lostPoint += 3;
+}
+}
+}
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount - 6; col++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row, col + 1) &&
+qrCode.isDark(row, col + 2) &&
+qrCode.isDark(row, col + 3) &&
+qrCode.isDark(row, col + 4) &&
+!qrCode.isDark(row, col + 5) &&
+qrCode.isDark(row, col + 6) ) {
+lostPoint += 40;
+}
+}
+}
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount - 6; row++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row + 1, col) &&
+qrCode.isDark(row + 2, col) &&
+qrCode.isDark(row + 3, col) &&
+qrCode.isDark(row + 4, col) &&
+!qrCode.isDark(row + 5, col) &&
+qrCode.isDark(row + 6, col) ) {
+lostPoint += 40;
+}
+}
+}
+var darkCount = 0;
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount; row++) {
+if (qrCode.isDark(row, col) ) {
+darkCount++;
+}
+}
+}
+var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+lostPoint += ratio * 10;
+return lostPoint;
+}
+};
+module.exports = QRUtil;
+});
+d("index",function(module,require){
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+function QRCode(typeNumber, errorCorrectLevel) {
+this.typeNumber = typeNumber;
+this.errorCorrectLevel = errorCorrectLevel;
+this.modules = null;
+this.moduleCount = 0;
+this.dataCache = null;
+this.dataList = [];
+}
+QRCode.prototype = {
+addData : function(data) {
+var newData = new QR8bitByte(data);
+this.dataList.push(newData);
+this.dataCache = null;
+},
+isDark : function(row, col) {
+if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+throw new Error(row + "," + col);
+}
+return this.modules[row][col];
+},
+getModuleCount : function() {
+return this.moduleCount;
+},
+make : function() {
+if (this.typeNumber < 1 ){
+var typeNumber = 1;
+for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+var buffer = new QRBitBuffer();
+var totalDataCount = 0;
+for (var i = 0; i < rsBlocks.length; i++) {
+totalDataCount += rsBlocks[i].dataCount;
+}
+for (var x = 0; x < this.dataList.length; x++) {
+var data = this.dataList[x];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+if (buffer.getLengthInBits() <= totalDataCount * 8)
+break;
+}
+this.typeNumber = typeNumber;
+}
+this.makeImpl(false, this.getBestMaskPattern() );
+},
+makeImpl : function(test, maskPattern) {
+this.moduleCount = this.typeNumber * 4 + 17;
+this.modules = new Array(this.moduleCount);
+for (var row = 0; row < this.moduleCount; row++) {
+this.modules[row] = new Array(this.moduleCount);
+for (var col = 0; col < this.moduleCount; col++) {
+this.modules[row][col] = null;//(col + row) % 3;
+}
+}
+this.setupPositionProbePattern(0, 0);
+this.setupPositionProbePattern(this.moduleCount - 7, 0);
+this.setupPositionProbePattern(0, this.moduleCount - 7);
+this.setupPositionAdjustPattern();
+this.setupTimingPattern();
+this.setupTypeInfo(test, maskPattern);
+if (this.typeNumber >= 7) {
+this.setupTypeNumber(test);
+}
+if (this.dataCache === null) {
+this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+}
+this.mapData(this.dataCache, maskPattern);
+},
+setupPositionProbePattern : function(row, col)  {
+for (var r = -1; r <= 7; r++) {
+if (row + r <= -1 || this.moduleCount <= row + r) continue;
+for (var c = -1; c <= 7; c++) {
+if (col + c <= -1 || this.moduleCount <= col + c) continue;
+if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) ||
+(0 <= c && c <= 6 && (r === 0 || r === 6) ) ||
+(2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+},
+getBestMaskPattern : function() {
+var minLostPoint = 0;
+var pattern = 0;
+for (var i = 0; i < 8; i++) {
+this.makeImpl(true, i);
+var lostPoint = QRUtil.getLostPoint(this);
+if (i === 0 || minLostPoint >  lostPoint) {
+minLostPoint = lostPoint;
+pattern = i;
+}
+}
+return pattern;
+},
+createMovieClip : function(target_mc, instance_name, depth) {
+var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+var cs = 1;
+this.make();
+for (var row = 0; row < this.modules.length; row++) {
+var y = row * cs;
+for (var col = 0; col < this.modules[row].length; col++) {
+var x = col * cs;
+var dark = this.modules[row][col];
+if (dark) {
+qr_mc.beginFill(0, 100);
+qr_mc.moveTo(x, y);
+qr_mc.lineTo(x + cs, y);
+qr_mc.lineTo(x + cs, y + cs);
+qr_mc.lineTo(x, y + cs);
+qr_mc.endFill();
+}
+}
+}
+return qr_mc;
+},
+setupTimingPattern : function() {
+for (var r = 8; r < this.moduleCount - 8; r++) {
+if (this.modules[r][6] !== null) {
+continue;
+}
+this.modules[r][6] = (r % 2 === 0);
+}
+for (var c = 8; c < this.moduleCount - 8; c++) {
+if (this.modules[6][c] !== null) {
+continue;
+}
+this.modules[6][c] = (c % 2 === 0);
+}
+},
+setupPositionAdjustPattern : function() {
+var pos = QRUtil.getPatternPosition(this.typeNumber);
+for (var i = 0; i < pos.length; i++) {
+for (var j = 0; j < pos.length; j++) {
+var row = pos[i];
+var col = pos[j];
+if (this.modules[row][col] !== null) {
+continue;
+}
+for (var r = -2; r <= 2; r++) {
+for (var c = -2; c <= 2; c++) {
+if (Math.abs(r) === 2 ||
+Math.abs(c) === 2 ||
+(r === 0 && c === 0) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+}
+}
+},
+setupTypeNumber : function(test) {
+var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+var mod;
+for (var i = 0; i < 18; i++) {
+mod = (!test && ( (bits >> i) & 1) === 1);
+this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+}
+for (var x = 0; x < 18; x++) {
+mod = (!test && ( (bits >> x) & 1) === 1);
+this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+}
+},
+setupTypeInfo : function(test, maskPattern) {
+var data = (this.errorCorrectLevel << 3) | maskPattern;
+var bits = QRUtil.getBCHTypeInfo(data);
+var mod;
+for (var v = 0; v < 15; v++) {
+mod = (!test && ( (bits >> v) & 1) === 1);
+if (v < 6) {
+this.modules[v][8] = mod;
+} else if (v < 8) {
+this.modules[v + 1][8] = mod;
+} else {
+this.modules[this.moduleCount - 15 + v][8] = mod;
+}
+}
+for (var h = 0; h < 15; h++) {
+mod = (!test && ( (bits >> h) & 1) === 1);
+if (h < 8) {
+this.modules[8][this.moduleCount - h - 1] = mod;
+} else if (h < 9) {
+this.modules[8][15 - h - 1 + 1] = mod;
+} else {
+this.modules[8][15 - h - 1] = mod;
+}
+}
+this.modules[this.moduleCount - 8][8] = (!test);
+},
+mapData : function(data, maskPattern) {
+var inc = -1;
+var row = this.moduleCount - 1;
+var bitIndex = 7;
+var byteIndex = 0;
+for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+if (col === 6) col--;
+while (true) {
+for (var c = 0; c < 2; c++) {
+if (this.modules[row][col - c] === null) {
+var dark = false;
+if (byteIndex < data.length) {
+dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+}
+var mask = QRUtil.getMask(maskPattern, row, col - c);
+if (mask) {
+dark = !dark;
+}
+this.modules[row][col - c] = dark;
+bitIndex--;
+if (bitIndex === -1) {
+byteIndex++;
+bitIndex = 7;
+}
+}
+}
+row += inc;
+if (row < 0 || this.moduleCount <= row) {
+row -= inc;
+inc = -inc;
+break;
+}
+}
+}
+}
+};
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+var buffer = new QRBitBuffer();
+for (var i = 0; i < dataList.length; i++) {
+var data = dataList[i];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+var totalDataCount = 0;
+for (var x = 0; x < rsBlocks.length; x++) {
+totalDataCount += rsBlocks[x].dataCount;
+}
+if (buffer.getLengthInBits() > totalDataCount * 8) {
+throw new Error("code length overflow. (" +
+buffer.getLengthInBits() +
+">" +
+totalDataCount * 8 +
+")");
+}
+if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+buffer.put(0, 4);
+}
+while (buffer.getLengthInBits() % 8 !== 0) {
+buffer.putBit(false);
+}
+while (true) {
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD0, 8);
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD1, 8);
+}
+return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+var offset = 0;
+var maxDcCount = 0;
+var maxEcCount = 0;
+var dcdata = new Array(rsBlocks.length);
+var ecdata = new Array(rsBlocks.length);
+for (var r = 0; r < rsBlocks.length; r++) {
+var dcCount = rsBlocks[r].dataCount;
+var ecCount = rsBlocks[r].totalCount - dcCount;
+maxDcCount = Math.max(maxDcCount, dcCount);
+maxEcCount = Math.max(maxEcCount, ecCount);
+dcdata[r] = new Array(dcCount);
+for (var i = 0; i < dcdata[r].length; i++) {
+dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+}
+offset += dcCount;
+var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+var modPoly = rawPoly.mod(rsPoly);
+ecdata[r] = new Array(rsPoly.getLength() - 1);
+for (var x = 0; x < ecdata[r].length; x++) {
+var modIndex = x + modPoly.getLength() - ecdata[r].length;
+ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+}
+}
+var totalCodeCount = 0;
+for (var y = 0; y < rsBlocks.length; y++) {
+totalCodeCount += rsBlocks[y].totalCount;
+}
+var data = new Array(totalCodeCount);
+var index = 0;
+for (var z = 0; z < maxDcCount; z++) {
+for (var s = 0; s < rsBlocks.length; s++) {
+if (z < dcdata[s].length) {
+data[index++] = dcdata[s][z];
+}
+}
+}
+for (var xx = 0; xx < maxEcCount; xx++) {
+for (var t = 0; t < rsBlocks.length; t++) {
+if (xx < ecdata[t].length) {
+data[index++] = ecdata[t][xx];
+}
+}
+}
+return data;
+};
+module.exports = QRCode;
+});
+return {QRCode:M.index,ECL:M.QRErrorCorrectLevel}})();
+</script>
+<script>
+const $=id=>document.getElementById(id);
+try{if(/netlify\.app$/.test(location.hostname))document.documentElement.classList.add('nl')}catch(e){}
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mk=d=>d.slice(0,7);
+const fmtD=d=>d?d.split('-').reverse().join('-'):'—';
+const rs=n=>'Rs. '+Number(n).toLocaleString('en-US');
+const mLabel=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const sum=(a,k)=>a.reduce((t,x)=>t+x[k],0);
+const fresh=()=>({seq:2,orderSeq:1,deliveries:[],payments:[],orders:[],suppliedOrders:[],prices:[{id:1,effective:today(),price:100}],supplier:{name:'',phone:'',cc:'92'}});
+let S=fresh(),view='dash',selM=mk(today()),edit=null,rep={type:'daily',m:mk(today())};
+
+/* ---- storage (IndexedDB) ---- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('HomeWaterRecord',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v){S=JSON.parse(v);S.orders=Array.isArray(S.orders)?S.orders:[];S.suppliedOrders=Array.isArray(S.suppliedOrders)?S.suppliedOrders:[];const nums=[...S.orders,...S.suppliedOrders].map(x=>{const m=String(x.orderNo||'').match(/(\d+)$/);return m?Number(m[1]):0});S.orderSeq=Math.max(Number(S.orderSeq)||1,...nums.map(n=>n+1));}}catch(e){toast('Storage unavailable – data will not be kept')}}
+async function save(nb){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(JSON.stringify(S),'state')}catch(e){toast('Could not save data!')}if(!nb)autoBackupSoon()}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function modal(h){$('mbox').innerHTML=h;$('modal').style.display='flex'}
+function closeM(){$('modal').style.display='none'}
+function ask(msg,fn){window._fn=fn;modal(`<p>${esc(msg)}</p><button class="d" onclick="closeM();window._fn()">Yes, continue</button><button class="s" onclick="closeM()">Cancel</button>`)}
+
+/* ---- core logic ---- */
+function priceOn(d){const p=S.prices.filter(x=>x.effective<=d).sort((a,b)=>b.effective.localeCompare(a.effective)||b.id-a.id)[0];return p?Number(p.price):0}
+function addDel(o){const d={id:S.seq++,date:o.date,qty:o.qty,price:o.price,amount:o.qty*o.price,remarks:o.remarks||'',by:o.by||''};S.deliveries.push(d);return d}
+function addPay(o){const p={id:S.seq++,date:o.date,amount:o.amount,note:o.note||''};S.payments.push(p);return p}
+function setPrice(price,eff){S.prices.push({id:S.seq++,effective:eff,price})}
+const act=a=>a.filter(x=>!x.a);
+function stats(m,all){const A=all?(x=>x):act,ds=A(S.deliveries).filter(d=>mk(d.date)==m),ps=A(S.payments).filter(p=>mk(p.date)==m);const bottles=sum(ds,'qty'),bill=sum(ds,'amount'),paid=sum(ps,'amount');
+ const bal=Math.max(0,bill-paid),excess=Math.max(0,paid-bill),status=!bill?'No supplies':paid>=bill?'Paid':paid>0?'Partially Paid':'Unpaid';return{bottles,bill,paid,bal,excess,status}}
+const allMonths=all=>{const A=all?(x=>x):act;return [...new Set([...A(S.deliveries).map(d=>mk(d.date)),...A(S.payments).map(p=>mk(p.date))])].sort().reverse()};
+const lastDel=()=>[...act(S.deliveries)].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id)[0];
+const tag=s=>`<span class="tag ${s.split(' ')[0]=='No'?'None':s.split(' ')[0]}">${s}</span>`;
+function waMsg(){const l=lastDel();if(!l)return null;const s=stats(mk(l.date)),NL='\n',clean=t=>String(t).replace(/[*_~`]/g,'');
+ const st=s.status=='Paid'?'✅ ادا شدہ':s.status=='Partially Paid'?'🟡 جزوی ادا':s.status=='Unpaid'?'🔴 ادا نہیں ہوا':'⚪ کوئی سپلائی نہیں';
+ const done=l.by?clean(l.by)+' نے سپلائی مکمل کر دی ہے۔':'آپ نے سپلائی مکمل کر دی ہے۔';
+ return ['السلام علیکم 🌙','','✅ *'+done+'*','',S.orderer?'🔴 *آرڈر دینے والا: '+clean(S.orderer)+'*':null,'','🚚 *سپلائی کی تفصیل*',
+  '📅 تاریخ: '+fmtD(l.date),'💧 وصول شدہ بوتلیں: '+l.qty+' × 19 لیٹر','💵 ریٹ فی بوتل: '+rs(l.price),'🧾 آج کی رقم: *'+rs(l.amount)+'*']
+  .concat(l.remarks?['','🟨 *ریمارکس:*','*'+clean(l.remarks)+'*']:[],['','📊 *ماہانہ خلاصہ*','کل بوتلیں: '+s.bottles,'ماہانہ بل: '+rs(s.bill),'ادا شدہ: '+rs(s.paid),'باقی رقم: *'+rs(s.bal)+'*'],s.excess?['زائد رقم (آگے منتقل نہیں): '+rs(s.excess)]:[],['','💰 *حالت:* '+st,'','🙏 شکریہ۔'])
+  .filter(x=>x!==null).join(NL)}
+function waNumber(){let n=(S.supplier.phone||'').replace(/\D/g,'').replace(/^0+/,'');const cc=(S.supplier.cc||'92').replace(/\D/g,'');if(n.startsWith(cc)&&n.length>10)n=n.slice(cc.length);return cc+n}
+function sendWA(){const m=waMsg();if(!m)return toast('Add a supply first');if(!S.supplier.phone)return toast('Set supplier WhatsApp number in Settings');
+ const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(m);const w=window.open(url,'_blank');if(!w)modal(`<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="${url}" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>`)}
+const intv=(v,min,max)=>{const n=Number(v);return v!==''&&Number.isInteger(n)&&n>=min&&n<=max?n:null};
+
+/* ---- views ---- */
+function nav(){$('nav').innerHTML=[['dash','📊','Dashboard'],['del','🚚','Supplies'],['pay','💰','Payments'],['ord','🛒','Order'],['rep','📄','Reports'],['set','⚙️','Settings']].map(([k,i,t])=>`<button class="${view==k?'on':''}" onclick="go('${k}')"><span>${i}</span>${t}</button>`).join('')}
+function go(v){view=v;edit=null;editOrd=null;reorderOrd=null;render();window.scrollTo(0,0)}
+function tileize(){document.querySelectorAll('#app button').forEach(b=>{if(b.classList.contains('tile'))return;const oc=b.getAttribute('onclick')||'';
+ if(!(b.classList.contains('wa')||oc.indexOf("go('del')")>-1||oc.indexOf("go('pay')")>-1))return;
+ const t=b.textContent.trim();let ic='',lb=t,m=t.match(/^([^\w\s+]+)\s+(.+)$/);
+ if(m){ic=m[1];lb=m[2]}else if(t.charAt(0)=='+'){ic='➕';lb=t.replace(/^\+\s*/,'')}else if(oc.indexOf("go('pay')")>-1)ic='💰';
+ const a=document.createElement('span'),c=document.createElement('span');a.className='ti';a.textContent=ic;c.className='tl';c.textContent=lb;b.textContent='';b.appendChild(a);b.appendChild(c);b.classList.add('tile')})}
+if(document.addEventListener)document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=document.createElement('span');d.className='rp';d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';b.appendChild(d);setTimeout(()=>d.remove(),550)});
+function render(){nav();$('app').innerHTML=({dash:vDash,del:vDel,pay:vPay,ord:vOrder,rep:vRep,set:vSet})[view]();if(view=='del')calc();tileize();dateize()}
+function vDash(){const m=mk(today()),s=stats(m),l=lastDel();
+ return `<h1 style="margin:0;font-size:clamp(12px,4.6vw,22px);white-space:nowrap;overflow:hidden">💧 Mineral Water Supply Management</h1><div style="display:flex;justify-content:space-between;align-items:center;margin:3px 0 14px"><span style="color:#ff4d4d;font-size:14px;font-weight:700">For Home User</span><span style="color:var(--gold);font-size:14px;font-weight:700">📅 ${fmtD(today())}</span></div><div class="grid">
+ <div class="card stat"><small>Bottles this month</small><b>${s.bottles}</b></div>
+ <div class="card stat"><small>Amount this month</small><b>${rs(s.bill)}</b></div>
+ <div class="card stat"><small>Payment received</small><b>${rs(s.paid)}</b></div>
+ <div class="card stat"><small>Remaining balance</small><b>${rs(s.bal)}</b></div>
+ <div class="card stat"><small>Current bottle price</small><b>${rs(priceOn(today()))}</b></div>
+ <div class="card stat"><small>Last supply</small><b>${l?fmtD(l.date):'—'}</b><small>${l?l.qty+' bottle(s)':'No supplies yet'}</small></div></div>
+ <p>${mLabel(m)} status: ${tag(s.status)}</p>
+ <div class="row" style="margin:8px 0"><button class="wa" onclick="sendWA()">📲 Text on WhatsApp</button>
+ 
+ <button class="wa" style="background:#ff5533;color:#fff" onclick="imgMenu()">🖼 Image on WhatsApp</button></div>
+ <div class="row" style="margin:8px 0 0"><button onclick="go('del')">+ Add Supply</button><button class="s" onclick="go('pay')">Record Payment</button></div>`}
+function vDel(){const e=edit?S.deliveries.find(d=>d.id==edit):null;const list=act(S.deliveries).filter(d=>mk(d.date)==selM).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ return `<h1>Supplies</h1><div class="card"><b>${e?'Edit Supply':'New Supply'}</b>
+ <label>Supply date</label><input type="date" id="dd" value="${e?e.date:today()}" onchange="${e?'':'dateCh()'}">
+ <div class="row"><div><label>19L bottles</label><input type="number" id="dq" min="1" max="999" step="1" inputmode="numeric" value="${e?e.qty:''}" oninput="calc()"></div>
+ <div><label>Price per bottle (Rs.)</label><input type="number" id="dp" min="1" step="1" inputmode="numeric" value="${e?e.price:priceOn(today())}" oninput="calc()"></div></div>
+ <label>Total amount</label><input id="dt" readonly><label>Supplied by (name, optional)</label><input id="dby" maxlength="40" value="${e?esc(e.by||''):''}"><label>Remarks (optional)</label><input id="dr" maxlength="120" value="${e?esc(e.remarks):''}">
+ <button onclick="saveDel()">${e?'Update Record':'Save Supply'}</button>${e?'<button class="s" onclick="go(\'del\')">Cancel</button>':''}</div>
+ <div class="row" style="margin:0 0 6px"><button class="wa" onclick="sendWA()">📲 Text on WhatsApp</button><button class="wa" style="background:#ff5533;color:#fff" onclick="imgMenu()">🖼 Image on WhatsApp</button></div>
+ <h2>Records</h2><input type="month" value="${selM}" onchange="selM=this.value||selM;render()">
+ <div class="card">${list.map(d=>`<div class="item"><div><b>${fmtD(d.date)}</b> · ${d.qty} × ${rs(d.price)} = <b>${rs(d.amount)}</b><br><small>${d.by?'🚚 '+esc(d.by)+(d.remarks?' · ':''):''}${esc(d.remarks)}</small></div></div>`).join('')||'<small>No supplies in this month.</small>'}</div>`}
+function dateCh(){$('dp').value=priceOn($('dd').value);calc()}
+function calc(){const q=Number($('dq').value),p=Number($('dp').value);$('dt').value=q>0&&p>0?rs(q*p):''}
+function saveDel(){const date=$('dd').value,qty=intv($('dq').value,1,999),price=intv($('dp').value,1,100000);
+ if(!date)return toast('Select a date');if(qty===null)return toast('Bottles must be a whole number 1–999');if(price===null)return toast('Enter a valid price');
+ const o={date,qty,price,remarks:$('dr').value.trim(),by:$('dby').value.trim()};
+ if(edit){Object.assign(S.deliveries.find(d=>d.id==edit),o,{amount:qty*price});edit=null;toast('Record updated')}else{addDel(o);toast('Supply saved')}
+ selM=mk(date);save();render()}
+
+/* ---- month settled: start new month (history kept in reports + backup) ---- */
+function checkSettled(m){const s=stats(m);if(s.bill>0&&s.paid>=s.bill)setTimeout(()=>newMonthAsk(m),400)}
+function newMonthAsk(m){modal(`<b style="font-size:18px">✅ ${mLabel(m)} is fully paid</b><p>Start fresh for the new month?</p><p style="color:var(--mu);font-size:14px">This clears the <b>Dashboard, Supplies, Payments and Orders</b> screens. <b>Reports</b> and backups keep all history.<br>💾 A backup is saved automatically first.</p><button onclick="newMonthGo('${m}')">Yes, start new month</button><button class="s" onclick="closeM()">Not now</button>`)}
+const dlText=(fn,txt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};
+const askDone=html=>new Promise(res=>{window._gate=res;modal(html+'<button onclick="window._gate(true)">✅ Yes, backup is saved - continue</button><button class="s" onclick="window._gate(false)">Cancel - keep my data</button>')});
+async function newMonthGo(m){modal('<b style="font-size:18px">💾 Saving backup...</b>');
+ const ok=await safeBackup('Before new month');
+ if(!ok){closeM();return toast('Backup failed - nothing was cleared')}
+ closeM();cleanMonth(m)}
+function cleanMonth(m){S.deliveries.forEach(x=>{if(mk(x.date)<=m)x.a=1});S.payments.forEach(x=>{if(mk(x.date)<=m)x.a=1});(S.orders||[]).forEach(x=>{if(mk(x.date)<=m)x.a=1});
+ editOrd=null;reorderOrd=null;edit=null;selM=mk(today());rep.m=mk(today());view='dash';save();render();window.scrollTo(0,0);toast('New month started - history kept in Reports')}
+function startNewMonthManual(){const m=allMonths()[0];if(!m&&!act(S.orders||[]).length)return toast('Nothing to clear');newMonthAsk(m||mk(today()))}
+function delDel(id){ask('Delete this supply record permanently?',()=>{S.deliveries=S.deliveries.filter(d=>d.id!=id);save();render();toast('Deleted')})}
+function vPay(){const s=stats(selM),ps=act(S.payments).filter(p=>mk(p.date)==selM).sort((a,b)=>b.date.localeCompare(a.date));
+ return `<h1>Payments</h1><input type="month" value="${selM}" onchange="selM=this.value||selM;render()">
+ <div class="grid" style="margin-top:10px"><div class="card stat"><small>Bottles</small><b>${s.bottles}</b></div><div class="card stat"><small>Monthly bill</small><b>${rs(s.bill)}</b></div>
+ <div class="card stat"><small>Total paid</small><b>${rs(s.paid)}</b></div><div class="card stat"><small>Remaining</small><b>${rs(s.bal)}</b></div><div class="card stat"><small>Excess this month</small><b>${rs(s.excess)}</b></div></div>
+ <p>${mLabel(selM)}: ${tag(s.status)}</p><p style="color:var(--mu);font-size:13px">Payments are counted only in their own month. Any excess is not carried forward.</p>
+ <div class="card"><b>Record Payment</b><div class="row"><div><label>Date</label><input type="date" id="pd" value="${selM==mk(today())?today():selM+'-01'}"></div><div><label>Amount (Rs.)</label><input type="number" id="pa" min="1" step="1" inputmode="numeric"></div></div>
+ <label>Note (optional)</label><input id="pn" maxlength="120"><button onclick="savePay()">Save Payment</button></div>
+ <div class="card">${ps.map(p=>`<div class="item"><div><b>${fmtD(p.date)}</b> · ${rs(p.amount)}<br><small>${esc(p.note)}</small></div><button class="sm d" onclick="delPay(${p.id})">Delete</button></div>`).join('')||'<small>No payments this month.</small>'}</div>
+ <h2>All months</h2><div class="card tw"><table><tr><th>Month</th><th class="r">Bill</th><th class="r">Paid</th><th class="r">Balance</th><th>Status</th></tr>${allMonths().map(m=>{const x=stats(m);return `<tr onclick="selM='${m}';render()"><td>${mLabel(m)}</td><td class="r">${rs(x.bill)}</td><td class="r">${rs(x.paid)}</td><td class="r">${rs(x.bal)}</td><td>${tag(x.status)}</td></tr>`}).join('')}</table></div>`}
+function savePay(){const date=$('pd').value,amount=intv($('pa').value,1,10000000);if(!date)return toast('Select a date');if(amount===null)return toast('Enter a valid amount');
+ addPay({date,amount,note:$('pn').value.trim()});selM=mk(date);save();render();toast('Payment saved');checkSettled(mk(date))}
+function delPay(id){ask('Delete this payment record permanently?',()=>{S.payments=S.payments.filter(p=>p.id!=id);save();render()})}
+
+/* ---- reports ---- */
+function repData(){const m=rep.m||mk(today()),y=m.slice(0,4);let h,r,t;
+ if(rep.type=='daily'){t='Daily Supplies – '+mLabel(m);h=['Date','Bottles','Price','Amount','Remarks'];r=S.deliveries.filter(d=>mk(d.date)==m).sort((a,b)=>a.date.localeCompare(b.date)).map(d=>[fmtD(d.date),d.qty,rs(d.price),rs(d.amount),d.remarks]);const s=stats(m,1);if(r.length)r.push(['TOTAL',s.bottles,'',rs(s.bill),''])}
+ else if(rep.type=='cons'||rep.type=='exp'){const c=rep.type=='cons';t=(c?'Monthly Bottle Consumption – ':'Monthly Expenditure – ')+y;h=['Month',c?'Bottles':'Amount'];r=MN.map((n,i)=>{const s=stats(y+'-'+pad(i+1),1);return [n,c?s.bottles:rs(s.bill)]});const a=MN.map((n,i)=>stats(y+'-'+pad(i+1),1));r.push(['TOTAL',c?sum(a,'bottles'):rs(sum(a,'bill'))])}
+ else if(rep.type=='pay'){t='Payment History – '+mLabel(m);h=['Date','Amount','Note'];r=S.payments.filter(p=>mk(p.date)==m).sort((a,b)=>a.date.localeCompare(b.date)).map(p=>[fmtD(p.date),rs(p.amount),p.note])}
+ else if(rep.type=='pdet'){t='Payment Details – '+y;h=['Date','Month','Amount','Note','Month bill','Month paid','Balance','Status'];const L=S.payments.filter(p=>p.date.slice(0,4)==y).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);r=L.map(p=>{const s=stats(mk(p.date),1);return [fmtD(p.date),mLabel(mk(p.date)),rs(p.amount),p.note,rs(s.bill),rs(s.paid),rs(s.bal),s.status]});if(r.length)r.push(['TOTAL',L.length+' payment(s)',rs(sum(L,'amount')),'','','','',''])}
+ else if(rep.type=='out'){t='Outstanding Balances – '+y;h=['Month','Bill','Paid','Balance','Excess','Status'];r=allMonths(1).filter(x=>x.startsWith(y)).reverse().map(x=>{const s=stats(x,1);return [mLabel(x),rs(s.bill),rs(s.paid),rs(s.bal),rs(s.excess),s.status]})}
+ else{t='Supplier Price History';h=['Effective date','Price per bottle'];r=[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>[fmtD(p.effective),rs(p.price)])}
+ return{t,h,r}}
+function vRep(){const d=repData();return `<h1>Reports</h1><div class="noprint"><select onchange="rep.type=this.value;render()">${[['daily','Daily bottle supplies'],['cons','Monthly bottle consumption'],['exp','Monthly expenditure'],['pay','Payment history'],['pdet','Payment details (by year)'],['out','Outstanding balances'],['price','Supplier price history']].map(([k,t])=>`<option value="${k}" ${rep.type==k?'selected':''}>${t}</option>`).join('')}</select>
+ <label>Month / year filter</label><input type="month" value="${rep.m}" onchange="rep.m=this.value;render()"><button onclick="window.print()">🖨 Print</button><button class="s" onclick="csv()">Export CSV</button></div>
+ <h2>${d.t}</h2><div class="card tw"><table><tr>${d.h.map(x=>`<th>${x}</th>`).join('')}</tr>${d.r.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="9">No data.</td></tr>`}</table></div>`}
+function textModal(title,txt,fname,mime){window._t=txt;window._f=[fname,mime];modal(`<b>${title}</b><textarea id="tx" rows="8" readonly style="margin-top:8px">${esc(txt)}</textarea><button onclick="dl()">Download file</button><button class="s" onclick="cp()">Copy</button><button class="s" onclick="closeM()">Close</button>`)}
+function dl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([window._t],{type:window._f[1]}));a.download=window._f[0];document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+function cp(){const t=$('tx');t.select();try{navigator.clipboard.writeText(window._t)}catch(e){document.execCommand('copy')}toast('Copied')}
+function csv(){const d=repData();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';textModal('CSV – '+d.t,[d.h,...d.r].map(r=>r.map(q).join(',')).join('\n'),'report-'+rep.type+'.csv','text/csv')}
+
+/* ---- colourful PNG image update ---- */
+function ink(h){const r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.299*r+0.587*g+0.114*b)<150?'#ffffff':'#365873'}
+function mkImg(){const l=lastDel(),mo=mk(l.date),s=stats(mo),W=1080,D=S.orderer?70:0,RM=l.remarks?56:0,H=1500+D+RM,NV='#365873',GD='#527f9f',cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const rr=(x,y,w,h,r,f)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
+ const tx=(t,x,y,z,c,b,al)=>{g.font=(b?'700 ':'400 ')+z+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.fillText(String(t),x,y)};
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#365873');bg.addColorStop(1,'#8daec5');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='#dce8f1';g.fillRect(0,0,W,230);g.fillStyle=GD;g.fillRect(0,226,W,8);
+ tx('💧 Home Water Supply Update',50,100,50,NV,1);tx('Assalam-o-Alaikum'+(S.supplier.name?' - '+S.supplier.name:''),50,155,32,NV);tx('Statement for '+mLabel(mo),50,200,28,NV);
+ rr(40,270,1000,380+D+RM,28,'#ffffff');tx('🚚 SUPPLY DETAILS',70,325,34,NV,1);if(S.orderer){rr(60,345,960,54,14,'#fde8e8');tx('Of: '+S.orderer,85,383,34,'#d62828',1)}
+ [['Date',fmtD(l.date)],['Bottles Received',l.qty+' x 19L'],['Rate per Bottle',rs(l.price)],["Today's Amount",rs(l.amount)]].forEach((r,i)=>{const y=395+D+i*62;rr(60,y-42,960,56,14,i%2?'#f0f5f9':'#e3edf4');tx(r[0],85,y,32,NV);tx(r[1],995,y,32,NV,1,'right')});
+ if(l.remarks){let t='Remarks: '+l.remarks;g.font='800 40px "Segoe UI",Roboto,Arial,sans-serif';while(t.length>12&&g.measureText(t).width>910)t=t.slice(0,-2);if(t!=='Remarks: '+l.remarks)t=t.trimEnd()+'…';rr(60,604+D,960,76,16,'#ffd83d');tx(t,85,657+D,40,'#2b1d00',1)}
+ g.translate(0,D+RM);[['Total Bottles',String(s.bottles),'#5d8eaf','#ffffff',40,690],['Monthly Bill',rs(s.bill),GD,NV,550,690],['Payment Received',rs(s.paid),'#1f9d63','#ffffff',40,880],['Remaining Balance',rs(s.bal),'#e0533d','#ffffff',550,880]].forEach(b=>{rr(b[4],b[5],490,170,28,b[2]);tx(b[0],b[4]+30,b[5]+60,30,ink(b[2]));tx(b[1],b[4]+30,b[5]+130,58,ink(b[2]),1)});
+ const sc=s.status=='Paid'?'#1f9d63':s.status=='Partially Paid'?'#e69b1a':s.status=='Unpaid'?'#e0533d':'#71889b';rr(40,1075,560,80,40,sc);tx('Status: '+s.status,70,1129,38,ink(sc),1);
+ rr(40,1180,1000,250,28,'#ffffff');tx('This month\u2019s supplies',70,1228,30,NV,1);
+ const ds=act(S.deliveries).filter(d=>mk(d.date)==mo).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ ds.slice(0,4).forEach((d,i)=>{const y=1278+i*40;tx(fmtD(d.date),70,y,28,NV);tx(d.qty+' bottle(s)',420,y,28,NV);tx(rs(d.amount),1010,y,28,NV,1,'right')});if(ds.length>4)tx('+ '+(ds.length-4)+' more supplies',70,1428,24,NV);
+ tx('Thank you 🙏  Mineral Water Supply Management',W/2,1475,26,NV,0,'center');return cv}
+
+/* ---- image to WhatsApp menu ---- */
+async function imgMenu(){const l=lastDel();if(!l)return toast('Add a supply first');await showImg(mkImg(),'Water-Update-'+fmtD(l.date)+'.png')}
+function cst(t){const e=$('cst');if(e)e.textContent=t}
+async function doShare(){const f=new File([window._b],window._n,{type:'image/png'});try{await navigator.share({files:[f],title:'Water Supply Management'});closeM()}catch(e){if(e.name=='AbortError')return;cst('Share is blocked here ('+e.name+'). Open the downloaded file in Chrome on your phone and try again.')}}
+
+/* ---- order bottles page ---- */
+let editOrd=null;
+let reorderOrd=null;
+function nextOrderNo(){return 'JUG-'+String(S.orderSeq||1).padStart(4,'0')}
+function vOrder(){const e=editOrd?(S.orders||[]).find(x=>x.id==editOrd):null,r=reorderOrd?(S.orders||[]).find(x=>x.id==reorderOrd):null,q=e?e.qty:'',orderDate=e?e.date:today();
+ const orderNo=e?(e.orderNo||'JUG-'+String(e.id).padStart(4,'0')):nextOrderNo();
+ return `<h1>🛒 Order Bottles</h1>${e?`<div class="card" style="border-color:var(--gold)"><b>✏️ Editing ${esc(orderNo)}</b><button class="sm s" style="margin:0 0 0 10px" onclick="editOrd=null;render()">Cancel edit</button></div>`:''}<div class="card"><small style="color:var(--mu)">Current rate: ${rs(priceOn(today()))} per 19L bottle</small>
+ <div class="row"><div><label>Order number (automatic)</label><input id="ono" value="${esc(orderNo)}" readonly></div><div><label>Order date</label><input type="date" id="odate" value="${orderDate}"></div></div>
+ <label>Your name (who is ordering)</label><input id="onm" maxlength="40" placeholder="e.g. Ahmed" value="${esc(e?e.name:(r?r.name:(S.orderer||'')))}">
+ <label>Your mobile number</label><input id="omb" type="tel" inputmode="tel" maxlength="20" placeholder="e.g. 0300 1234567" value="${esc(e?(e.phone||''):(r?(r.phone||''):(S.ordererPhone||'')))}">
+ <label>Number of 19L bottles</label><div class="row" style="align-items:center"><button class="s" style="margin:0;flex:0 0 64px" onclick="oq(-1)">−</button><input type="number" id="oq" min="1" max="999" step="1" inputmode="numeric" value="${q}" style="text-align:center;font-size:20px"><button class="s" style="margin:0;flex:0 0 64px" onclick="oq(1)">+</button></div>
+ <div class="row"><div><label>Needed by (optional)</label><input type="text" id="od" maxlength="40" placeholder="e.g. Monday evening" value="${e?esc(e.need||''):(r?esc(r.need||''):'')}"></div><div><label>Note (optional)</label><input id="on" maxlength="60" value="${e?esc(e.note||''):(r?esc(r.note||''):'')}"></div></div>
+ ${e?'<div class="row" style="margin-top:12px"><button class="wa" style="background:#527f9f;color:#ffffff" onclick="saveOrderEdit()">💾 Save Changes</button></div>':''}
+ <div class="row" style="margin-top:12px"><button class="wa" onclick="sendOrder()">📲 Text on WhatsApp</button><button class="wa" style="background:#ff5533;color:#fff" onclick="orderImg()">🖼 Image on WhatsApp</button></div></div>
+ <h2>Pending orders</h2><div class="card" id="olist">${ordList()}</div>`}
+function ordList(){const o=act(S.orders||[]).slice().reverse();return o.map(x=>`<div class="item"><div><b>${esc(x.orderNo||('JUG-'+String(x.id).padStart(4,'0')))}</b> · ${fmtD(x.date)}<br><b>${x.qty} bottles</b> · <small>${esc(x.name||'')}${x.phone?' · '+esc(x.phone):''}${x.note?' · '+esc(x.note):''}</small></div><div><button class="sm" style="background:#27845e;color:#fff" onclick="reorderOrder(${x.id})">↻ Reorder</button><button class="sm d" onclick="cancelOrder(${x.id})">✕ Cancel</button></div></div>`).join('')||'<small>No pending orders.</small>'}
+function suppliedList(){const o=(S.suppliedOrders||[]).slice().reverse().slice(0,12);return o.map(x=>`<div class="item"><div><b>${esc(x.orderNo||('JUG-'+String(x.id).padStart(4,'0')))}</b> · ${fmtD(x.date)}<br>${x.qty} bottles · <span class="tag Paid">Supplied</span><br><small>Supplied on ${fmtD(x.suppliedDate||x.date)}${x.name?' · '+esc(x.name):''}</small></div></div>`).join('')||'<small>No supplied orders yet.</small>'}
+function refreshOrders(){const e=$('olist');if(e)e.innerHTML=ordList()}
+function cancelOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;ask('Cancel order '+(o.orderNo||'')+'? This will remove it from pending orders. No supply record will be changed.',()=>{S.orders=S.orders.filter(x=>x.id!=id);if(editOrd==id)editOrd=null;if(reorderOrd==id)reorderOrd=null;save();render();toast('Order cancelled')})}
+function reorderOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;editOrd=null;reorderOrd=id;render();scrollTo(0,0)}
+function editOrder(id){editOrd=id;reorderOrd=null;render();scrollTo(0,0)}
+function oq(d){const e=$('oq'),v=Number(e.value)||0;e.value=Math.max(1,Math.min(999,v+d))}
+function orderMsg(q,need,note,name,phone,upd,orderDate,orderNo){const NL='\n',clean=t=>String(t).replace(/[*_~`]/g,''),p=priceOn(today());
+ const L=['السلام علیکم 🌙','',upd?'✏️ *بوتلوں کا آرڈر (تبدیل شدہ)*':'🛒 *بوتلوں کا نیا آرڈر*',''];
+ if(orderNo)L.push('🔢 آرڈر نمبر: '+orderNo);
+ if(name)L.push('👤 آرڈر دینے والا: '+clean(name));
+ if(phone)L.push('📞 موبائل: '+clean(phone));
+ L.push('💧 بوتلیں: *'+q+' × 19 لیٹر*','📅 آرڈر کی تاریخ: '+fmtD(orderDate||today()));
+ if(need)L.push('⏰ درکار وقت: '+clean(need));
+ L.push('💵 موجودہ ریٹ: '+rs(p),'🧾 اندازاً رقم: *'+rs(q*p)+'*');
+ if(note)L.push('','🟨 *نوٹ:*','*'+clean(note)+'*');
+ L.push('','براہِ مہربانی جلد از جلد بھجوا دیں۔','🙏 شکریہ۔');return L.join(NL)}
+function readOrder(nophone){const name=$('onm').value.trim(),ph=$('omb').value.trim(),q=intv($('oq').value,1,999),date=$('odate').value,orderNo=$('ono').value;if(!date){toast('Select order date');return null}if(!name){toast('Enter your name');return null}if(ph&&!/^\+?[0-9 -]{7,18}$/.test(ph)){toast('Enter a valid mobile number');return null}if(q===null){toast('Enter bottles between 1 and 999');return null}if(!nophone&&!S.supplier.phone){toast('Set supplier WhatsApp number in Settings');return null}return{name,phone:ph,q,date,orderNo,need:$('od').value,note:$('on').value.trim(),upd:!!editOrd,isReorder:!!reorderOrd}}
+function logOrder(o){S.orderer=o.name;S.ordererPhone=o.phone;const L=(S.orders=S.orders||[]),e=editOrd&&L.find(x=>x.id==editOrd);let saved;if(e){Object.assign(e,{orderNo:e.orderNo||('JUG-'+String(e.id).padStart(4,'0')),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone,edited:today()});saved=e}else{saved=o.isReorder?null:L.find(x=>!x.a&&x.date==o.date&&x.name==o.name&&(x.phone||'')==o.phone&&x.qty==o.q&&(x.need||'')==o.need&&(x.note||'')==o.note);if(!saved){const id=S.seq++;saved={id,orderNo:o.orderNo||nextOrderNo(),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone};L.push(saved);S.orderSeq=(S.orderSeq||1)+1}}o.orderNo=saved.orderNo;editOrd=null;reorderOrd=null;save();return saved}
+function saveOrderEdit(){const o=readOrder(true);if(!o)return;logOrder(o);render();toast('Order updated')}
+function sendOrder(){const o=readOrder();if(!o)return;logOrder(o);const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(orderMsg(o.q,o.need,o.note,o.name,o.phone,o.upd,o.date,o.orderNo)),w=window.open(url,'_blank');
+ if(!w)modal('<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="'+url+'" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>');o.upd?render():refreshOrders()}
+function mkOrderImg(o){const W=1080,H=1460,NV='#365873',GD='#527f9f',p=priceOn(today()),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const rr=(x,y,w,h,r,f)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
+ const tx=(t,x,y,z,c,b,al)=>{g.font=(b?'700 ':'400 ')+z+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.fillText(String(t),x,y)};
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#365873');bg.addColorStop(1,'#8daec5');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ g.fillStyle='#dce8f1';g.fillRect(0,0,W,230);g.fillStyle=GD;g.fillRect(0,226,W,8);
+ tx(o.upd?'✏️ Updated Bottle Order':'🛒 New Bottle Order',50,100,56,NV,1);tx('Assalam-o-Alaikum'+(S.supplier.name?' - '+S.supplier.name:''),50,155,32,NV);tx('Order No: '+(o.orderNo||'')+'   |   Order date: '+fmtD(o.date||today()),50,200,28,NV);
+ rr(40,270,1000,250,32,'#1f9d63');tx('💧 BOTTLES REQUIRED',70,330,32,'#ffffff',1);tx(o.q,70,470,150,'#ffffff',1);tx('× 19L bottle'+(o.q>1?'s':''),W-70,470,48,'#d9ffe9',1,'right');
+ rr(40,550,1000,400,28,'#ffffff');tx('📋 ORDER DETAILS',70,605,34,NV,1);
+ [['Ordered By',o.name],o.phone?['Mobile',o.phone]:['Bottles',o.q+' × 19L'],['Order Number',o.orderNo||''],['Order Date',fmtD(o.date||today())],['Needed By',o.need||'As soon as possible']].forEach((r,i)=>{const y=675+i*62;rr(60,y-42,960,56,14,i%2?'#f0f5f9':'#e3edf4');tx(r[0],85,y,32,NV);tx(r[1],995,y,32,NV,1,'right')});
+ rr(40,980,490,170,28,'#5d8eaf');tx('Rate per Bottle',70,1040,30,'#ffffff');tx(rs(p),70,1110,58,'#ffffff',1);
+ rr(550,980,490,170,28,GD);tx('Estimated Amount',580,1040,30,'#ffffff');tx(rs(o.q*p),580,1110,58,'#ffffff',1);
+ if(o.note){let t='Note: '+o.note,z=40;const f=()=>{g.font='800 '+z+'px "Segoe UI",Roboto,Arial,sans-serif'};f();while(z>28&&g.measureText(t).width>920){z-=2;f()}while(t.length>8&&g.measureText(t).width>920)t=t.slice(0,-2);if(t!=='Note: '+o.note)t=t.trimEnd()+'…';rr(40,1180,1000,84,18,'#ffd83d');tx(t,70,1222+z*0.35,z,'#2b1d00',1)}
+ rr(40,1294,560,80,40,'#e0533d');tx((o.upd?'Status: Order Updated':'Status: Order Placed'),70,1348,36,'#ffffff',1);
+ tx('Please deliver at your earliest convenience 🙏',W/2,1425,26,NV,0,'center');return cv}
+async function showImg(cv,n){window._b=await new Promise(r=>cv.toBlob(r,'image/png'));window._n=n;const u=cv.toDataURL('image/png'),AB='display:inline-block;padding:14px 18px;border-radius:12px;font-weight:600;margin:8px 8px 0 0;text-decoration:none;background:#527f9f;color:#ffffff;',wl='https://wa.me/'+(S.supplier.phone?waNumber():'');
+ modal('<div id="cpy" style="margin-top:8px;outline:none"><img id="pimg" alt="Image" src="'+u+'" style="width:100%;border-radius:10px"></div><div id="cst" style="margin:8px 0;color:var(--gold);font-weight:600"></div><button style="width:100%" onclick="doShare()">📤 Share menu</button><button class="s" style="width:100%" onclick="closeM()">Close</button>')}
+async function orderImg(){const o=readOrder(true);if(!o)return;logOrder(o);o.upd?render():refreshOrders();await showImg(mkOrderImg(o),'Water-Order-'+fmtD(today())+'.png')}
+
+/* ---- QR code share ---- */
+const DEF_URL='https://jugnutechpk.github.io/jugnu-mineralwater/',NLN=String.fromCharCode(10);
+function appUrl(){return S.appUrl||DEF_URL}
+function waText(){return 'Welcome to JUGNU Mineral Water! Open our application using this link:'+NLN+appUrl()}
+function saveAppUrl(){const v=$('aurl').value.trim();if(v&&!/^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[A-Za-z0-9._~\-\/%+=&?#:@!$,;]*)?$/.test(v)){toast('Enter a valid https:// link');return}S.appUrl=v;save();render();toast(v?'Link saved':'Link reset to default')}
+function qrObj(){const q=new QRLib.QRCode(-1,QRLib.ECL.Q);q.addData(appUrl());q.make();return q}
+function qrCanvas(light){const q=qrObj(),n=q.getModuleCount(),W=1080,H=1500,NV='#365873',GD='#527f9f',tc=NV,ac=light?'#8a6d0b':NV,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const rr=(x,y,w,h,r,f)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
+ const tx=(t,y,z,c,b)=>{g.font=(b?'700 ':'400 ')+z+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle=c;g.textAlign='center';g.fillText(t,W/2,y)};
+ const fitTx=(t,y,z,c)=>{while(z>14){g.font='400 '+z+'px "Segoe UI",Roboto,Arial,sans-serif';if(g.measureText(t).width<=880)break;z--}tx(t,y,z,c)};
+ if(light){g.fillStyle='#ffffff';g.fillRect(0,0,W,H)}else{const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#365873');bg.addColorStop(1,'#dce8f1');g.fillStyle=bg;g.fillRect(0,0,W,H)}
+ g.strokeStyle=GD;g.lineWidth=10;g.strokeRect(30,30,W-60,H-60);g.lineWidth=3;g.strokeRect(52,52,W-104,H-104);
+ g.fillStyle='#dce8f1';g.fillRect(60,60,W-120,250);g.fillStyle=GD;g.fillRect(60,306,W-120,6);
+ tx('JUGNU Mineral Water',185,82,NV,1);tx('Mineral Water Supply Management',250,34,NV);
+ const cell=Math.floor(760/(n+8)),size=cell*(n+8),px=Math.floor((W-size)/2),py=390;
+ rr(px-22,py-22,size+44,size+44,26,GD);g.fillStyle='#ffffff';g.fillRect(px,py,size,size);g.fillStyle='#000000';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))g.fillRect(px+(c+4)*cell,py+(r+4)*cell,cell,cell);
+ tx('Scan to Open App',py+size+105,76,ac,1);fitTx(appUrl(),py+size+175,36,tc);tx('Created by Jugnu Technology',1420,26,ac);return cv}
+function qrPdf(){const q=qrObj(),n=q.getModuleCount(),NL=String.fromCharCode(10);let c='';
+ const col=h=>[1,3,5].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ');
+ const R=(x,y,w,h,k)=>{c+=col(k)+' rg '+x.toFixed(2)+' '+y.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f'+NL};
+ const T=(t,y,z,k,b,f)=>{c+='BT /'+(b?'F2':'F1')+' '+z+' Tf '+col(k)+' rg '+(297.5-f*z/2).toFixed(2)+' '+y+' Td ('+t+') Tj ET'+NL};
+ const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],tw=s=>[...s].reduce((a,ch)=>a+(HW[ch.charCodeAt(0)-32]||556),0)/1000,Tw=(t,y,z,k)=>{const BS=String.fromCharCode(92);t=[...t].filter(ch=>ch!='('&&ch!=')'&&ch!=BS).join('');let zz=z;while(tw(t)*zz>520&&zz>6)zz--;T(t,y,zz,k,0,tw(t))};
+ const NV='#365873',GD='#527f9f',cell=Math.floor(380/(n+8)),size=cell*(n+8),x0=Math.round((595-size)/2),y0=250;
+ R(0,692,595,150,NV);R(0,688,595,4,GD);T('JUGNU Mineral Water',775,32,GD,1,10.335);T('Mineral Water Supply Management',745,14,'#c9d4ea',0,15.672);
+ R(x0-12,y0-12,size+24,size+24,GD);R(x0,y0,size,size,'#ffffff');
+ for(let r=0;r<n;r++){let c0=-1;for(let k=0;k<=n;k++){const d=k<n&&q.isDark(r,k);if(d&&c0<0)c0=k;if(!d&&c0>=0){R(x0+(c0+4)*cell,y0+size-(r+5)*cell,(k-c0)*cell,cell,'#000000');c0=-1}}}
+ T('Scan to Open App',190,30,NV,1,8.668);Tw(appUrl(),160,15,NV);R(0,0,595,60,NV);T('Created by Jugnu Technology',24,11,GD,0,13.34);
+ const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>>>','<</Length '+c.length+'>>'+NL+'stream'+NL+c+'endstream','<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+ let p='%PDF-1.4'+NL;const off=[];objs.forEach((o,i)=>{off.push(p.length);p+=(i+1)+' 0 obj'+NL+o+NL+'endobj'+NL});
+ const xr=p.length;p+='xref'+NL+'0 7'+NL+'0000000000 65535 f '+NL+off.map(o=>String(o).padStart(10,'0')+' 00000 n '+NL).join('')+'trailer'+NL+'<</Size 7/Root 1 0 R>>'+NL+'startxref'+NL+xr+NL+'%%EOF';
+ return new Blob([p],{type:'application/pdf'})}
+function dlBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const cvBlob=cv=>new Promise(r=>cv.toBlob(r,'image/png'));
+async function qrPng(){dlBlob(await cvBlob(qrCanvas(false)),'JUGNU-Mineral-Water-QR.png')}
+function qrPdfDl(){dlBlob(qrPdf(),'JUGNU-Mineral-Water-QR.pdf')}
+async function qrWA(){const f=new File([await cvBlob(qrCanvas(false))],'JUGNU-Mineral-Water-QR.png',{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'JUGNU Mineral Water',text:waText()});return}}catch(e){if(e.name=='AbortError')return}
+ window.open('https://wa.me/?text='+encodeURIComponent(waText()),'_blank')}
+async function qrCopy(){try{await navigator.clipboard.writeText(appUrl())}catch(e){const t=document.createElement('textarea');t.value=appUrl();document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(x){}t.remove()}toast('Link copied')}
+async function qrPrint(){const im=new Image();im.alt='JUGNU Mineral Water QR Code';im.src=qrCanvas(true).toDataURL('image/png');try{await im.decode()}catch(e){}$('qrprint').innerHTML='';$('qrprint').appendChild(im);document.body.classList.add('qrp');const off=()=>{document.body.classList.remove('qrp');window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);setTimeout(off,120000);window.print()}
+function showQR(){modal('<b style="color:var(--gold);font-size:18px">JUGNU Mineral Water – QR Code</b><img id="qrimg" alt="QR code to open JUGNU Mineral Water" src="'+qrCanvas(false).toDataURL('image/png')+'" style="width:100%;max-width:380px;display:block;margin:10px auto;border-radius:12px"><div style="text-align:center;word-break:break-all;color:var(--mu);font-size:13px;margin:4px 0 10px">'+appUrl()+'</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><button id="qb1" style="margin:0" onclick="qrPng()">⬇ Download PNG</button><button id="qb2" style="margin:0" onclick="qrPdfDl()">📄 Download PDF</button><button id="qb3" style="margin:0;background:#22e06b;color:#04230f" onclick="qrWA()">💬 Share on WhatsApp</button><button id="qb4" class="s" style="margin:0" onclick="qrCopy()">🔗 Copy Application Link</button><button id="qb5" class="s" style="margin:0" onclick="qrPrint()">🖨 Print QR Code</button><button class="s" style="margin:0" onclick="closeM()">Close</button></div>')}
+
+/* ---- auto backup ---- */
+const HDB='JugnuWaterHandles';
+function hdb(){return new Promise((res,rej)=>{const r=indexedDB.open(HDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function hget(){try{const d=await hdb();return await new Promise((res,rej)=>{const q=d.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function hset(v){const d=await hdb();return new Promise((res,rej)=>{const t=d.transaction('h','readwrite'),s=t.objectStore('h');if(v)s.put(v,'dir');else s.delete('dir');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+const canDir=()=>typeof window.showDirectoryPicker==='function';
+const bk=()=>S.backup||(S.backup={mode:'off'});
+const bkTxt=()=>JSON.stringify(S,null,1);
+const hasData=()=>S.deliveries.length||S.payments.length||(S.orders||[]).length||(S.suppliedOrders||[]).length;
+let _abT=null,_abAsk=false;
+/* ---- Automatic backup: copies kept inside the app itself (no permission, no prompt, always works) ---- */
+const SNAPMAX=10;
+const getSnaps=async()=>{try{const d=await idb();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get('snaps');q.onsuccess=()=>{try{res(JSON.parse(q.result||'[]'))}catch(e){res([])}};q.onerror=()=>res([])})}catch(e){return[]}};
+const putSnaps=async a=>{const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(JSON.stringify(a),'snaps');t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})};
+/* label 'auto' = one rolling copy; other labels (before new month / erase / restore) are kept (last 10) */
+async function snapshot(label){try{const a=await getSnaps(),auto=label=='auto',txt=bkTxt();let L=a.filter(x=>!(auto&&x.label=='auto'));
+  L.unshift({t:new Date().toISOString(),label,sup:S.deliveries.length,pay:S.payments.length,ord:(S.orders||[]).length,data:txt});
+  const keep=[],other=[];L.forEach(x=>{if(x.label=='auto')keep.push(x);else if(other.length<SNAPMAX)other.push(x)});
+  await putSnaps([...keep,...other].sort((x,y)=>y.t.localeCompare(x.t)));return true}catch(e){return false}}
+/* one routine for every important moment: guaranteed in-app copy + best-effort copy to the chosen folder (never a prompt, never a download) */
+async function safeBackup(label){const ok=await snapshot(label);try{if(bk().mode=='folder'&&canDir())await backupNow(false)}catch(e){}return ok}
+function autoBackupSoon(){clearTimeout(_abT);_abT=setTimeout(async()=>{if(!hasData())return;await snapshot('auto');if(bk().mode=='folder'&&canDir())await backupNow(false);cloudBackupSoon();if(view=='set')fillSnaps()},2000)}
+async function dirReady(ask){const h=await hget();if(!h)return null;try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});return p==='granted'?h:null}catch(e){return null}}
+async function writeBackup(h){const txt=bkTxt();for(const n of['Jugnu-Water-Backup-latest.json','Jugnu-Water-Backup-'+today()+'.json']){const f=await h.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close();if((await (await f.getFile()).text())!==txt)throw new Error('VerifyFailed')}
+ const names=[];for await(const [n] of h.entries())if(/^Jugnu-Water-Backup-\d{4}-\d{2}-\d{2}\.json$/.test(n))names.push(n);names.sort();while(names.length>30){try{await h.removeEntry(names.shift())}catch(e){break}}}
+async function backupNow(manual){const b=bk();if(b.mode!='folder')return false;const fin=async s=>{b.status=s;await save(true);if(view=='set')render();return s=='ok'};
+ try{if(!(await hget()))return fin('nohandle');const h=await dirReady(manual);if(!h)return fin('perm');await writeBackup(h);b.last=new Date().toISOString();return fin('ok')}catch(e){return fin('err:'+e.name)}}
+async function pickFolder(){try{const h=await window.showDirectoryPicker({id:'jugnu-water-backup',mode:'readwrite'});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}await hset(h);const b=bk();b.mode='folder';b.folder=h.name;await save(true);const ok=await backupNow(true);render();toast(ok?'Backup folder set: '+h.name:'Folder saved, but the first backup failed')}catch(e){if(e.name!='AbortError')toast('Could not use this folder ('+e.name+')')}}
+async function manualBackup(){if(bk().mode=='folder'){const ok=await backupNow(true);toast(ok?'Backup saved to your folder':'Backup failed - choose the folder again')}else dlBackup(true)}
+function dlBackup(manual){const b=bk();b.last=new Date().toISOString();b.lastDay=today();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkTxt()],{type:'application/json'}));a.download='Jugnu-Water-Backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);save(true);if(manual)toast('Backup downloaded');if(view=='set')render()}
+async function stopBackup(){await hset(null);S.backup={mode:'off'};await save(true);render();toast('Auto backup turned off')}
+function startDownloadMode(){bk().mode='download';save(true);dlBackup(true)}
+/* if the browser dropped the folder permission, one tap re-allows it (browser rule: needs a user tap) */
+async function bkGesture(e){if(_abAsk)return;const b=bk();if(b.mode!='folder'||!canDir()||String(b.status||'')!='perm')return;_abAsk=true;try{await backupNow(true)}finally{_abAsk=false}}
+async function bkInit(){if(document.addEventListener)document.addEventListener('click',bkGesture,true);if(bk().mode=='folder'&&canDir()&&hasData())await backupNow(false)}
+function bkCard(){const b=bk(),m=b.mode,dir=canDir(),last=b.last?fmtT(b.last):'-',st=String(b.status||'');let body='';
+ if(m=='folder'&&dir){const w=st=='perm'?'<p style="color:#527f9f;font-weight:600">⚠ Tap anywhere and press Allow when the browser asks.</p>':st=='nohandle'?'<p style="color:#527f9f;font-weight:600">⚠ Please choose the backup folder again.</p>':st.indexOf('err')==0?'<p class="bad">Backup problem ('+esc(st)+').</p>':'<p class="ok">✅ Auto backup is ON</p>';
+  body=w+'<p>Folder: <b>'+esc(b.folder||'')+'</b><br>Last backup: <b>'+last+'</b></p>'}
+ else if(m=='download')body='<p class="ok">✅ Daily auto backup is ON</p><p>Last backup: <b>'+last+'</b></p>';
+ else body='<p style="color:var(--mu)">Auto backup is OFF</p>';
+ return '<div class="card"><b>🗂 Auto Backup</b>'+body+'</div>'}
+function bkBtn(){const m=bk().mode;if(canDir())return '<button class="s" style="white-space:nowrap" onclick="pickFolder()">📁 '+(m=='folder'?'Change folder':'Choose backup folder')+'</button>';return m=='download'?'':'<button class="s" style="white-space:nowrap" onclick="startDownloadMode()">▶ Turn on daily auto backup</button>'}
+
+/* ---- erase all data (two confirmations) ---- */
+function eraseStep1(){ask('Erase ALL data permanently? Make a backup first.',eraseStep2)}
+function eraseStep2(){modal('<b style="color:var(--bad);font-size:18px">Final confirmation</b><p>This will permanently delete ALL supplies, payments, orders and settings on this device. It cannot be undone.</p><p>Type <b>ERASE</b> below to continue.</p><input id="ecf" autocomplete="off" autocapitalize="characters" placeholder="ERASE" oninput="eraseChk()"><button id="ebtn" class="d" disabled style="opacity:.5" onclick="eraseGo()">Erase everything</button><button class="s" onclick="closeM()">Cancel</button>')}
+function eraseChk(){const ok=$('ecf').value.trim().toUpperCase()==='ERASE',b=$('ebtn');b.disabled=!ok;b.style.opacity=ok?1:.5}
+async function eraseGo(){if(window._erasing)return;if($('ecf').value.trim().toUpperCase()!=='ERASE')return;window._erasing=true;
+ try{const old=S.backup,ts=today()+'-'+new Date().toTimeString().slice(0,8).split(':').join('');
+  modal('<b style="font-size:18px">💾 Saving backup...</b>');
+  if(!(await safeBackup('Before erase'))){closeM();toast('Backup failed - nothing was erased');return}
+  const keep=old&&old.mode!='off'?{mode:old.mode,folder:old.folder,last:old.last,lastDay:old.lastDay,status:old.status}:null;
+  S=fresh();if(keep)S.backup=keep;await save();closeM();render();toast('All data erased')}
+ finally{window._erasing=false}}
+
+/* ---- settings ---- */
+function vSet(){const sp=S.supplier;setTimeout(fillSnaps,0);return `<h1>Settings</h1>
+ <div class="card"><b>Bottle price</b><p>Current: <b>${rs(priceOn(today()))}</b> <small>(previous supplies never change)</small></p>
+ <div class="row"><div><label>New price (Rs.)</label><input type="number" id="np" min="1" step="1" inputmode="numeric"></div><div><label>Effective date</label><input type="date" id="ne" value="${today()}"></div></div>
+ <button onclick="savePrice()">Save New Price</button>
+ <h2>Price history</h2>${[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>`<div class="item"><span>${fmtD(p.effective)} → <b>${rs(p.price)}</b></span></div>`).join('')}</div>
+ <div class="card"><b>Supplier (WhatsApp)</b><label>Supplier name</label><input id="sn" value="${esc(sp.name)}">
+ <div class="row"><div style="flex:0 0 90px"><label>Country</label><input id="sc" value="+${esc(sp.cc)}"></div><div><label>WhatsApp number</label><input id="sph" type="tel" placeholder="3001234567" value="${esc(sp.phone)}"></div></div><button onclick="saveSup()">Save Supplier</button></div>
+ ${acctCard()}${backupCard()}
+ <div class="card"><b>🗓 Start New Month</b><p style="color:var(--mu);font-size:14px">Clears Dashboard, Supplies, Payments and Orders screens. Reports and backups keep all history.</p><button onclick="startNewMonthManual()">Start new month</button></div>
+ <div class="card"><b style="color:var(--bad)">⚠ Data reset</b><p style="color:var(--mu);font-size:13px">Only use this if you want to remove all records from this device.</p><button class="d" onclick="eraseStep1()">Erase all data</button></div>
+ <div class="card"><b>📱 Share App (QR Code)</b><p style="color:var(--mu);font-size:14px">Scan to open JUGNU Mineral Water. Download, print or share the QR code.</p><label>Application link used in the QR code</label><input id="aurl" value="${esc(appUrl())}" placeholder="https://jugnutechpk.github.io/jugnu-mineralwater/"><button class="s" onclick="saveAppUrl()">Save Link</button><button id="qrbtn" onclick="showQR()">Show QR Code</button></div>
+  <div class="card"><b>ℹ️ About</b><p style="color:var(--mu);font-size:14px">App name, file name, version and update date.</p><button class="s" onclick="showAbout()">About</button></div>`}
+const fmtT=t=>{const d=new Date(t);return pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+async function fillSnaps(){try{fillOb()}catch(e){}const el=$('snaplist');if(!el)return;const a=await getSnaps();window._snaps=a;
+ el.innerHTML=a.length?a.map((x,i)=>'<div class="item"><div><b>'+esc(x.label=='auto'?'Latest automatic copy':x.label)+'</b><br><small>'+fmtT(x.t)+' · '+x.sup+' supplies · '+x.pay+' payments</small></div><button class="sm s" onclick="restoreSnap('+i+')">Restore</button></div>').join('')+'<button class="sm d" style="margin-top:10px" onclick="clearSnaps()">Delete automatic copies</button>':'<small>No copies yet - the first one is saved after your next change.</small>'}
+function restoreSnap(i){const x=(window._snaps||[])[i];if(x)doRestore(x.data)}
+function clearSnaps(){ask('Delete all automatic backup copies? (Your current records are not affected.)',async()=>{await putSnaps([]);fillSnaps();toast('Automatic copies deleted')})}
+const SEC='border-top:1px solid #dce6ed;margin-top:14px;padding-top:10px';
+function backupCard(){return '<div class="card" id="bkcard"><b style="font-size:17px">💾 Backup</b>'+
+ '<div style="margin-top:8px"><b>1. Automatic backup</b><p class="ok" style="margin:4px 0">✅ ON - saved after every change, and before New Month and Erase. Nothing to press.</p><div id="snaplist"><small>Loading...</small></div></div>'+
+ '<div style="'+SEC+'"><b>2. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
+ '<div style="'+SEC+'"><b>3. Online backup <small>(Google account)</small></b><div id="obbox"></div></div>'+
+ '<div style="'+SEC+'"><b>4. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
+function folderCard(){const b=bk(),f=b.mode=='folder'&&canDir(),st=String(b.status||''),last=b.last?fmtT(b.last):'-';let body;
+ if(!canDir())body='<p style="color:var(--mu);font-size:14px">This browser cannot pick a folder. All backups are saved to your <b>Downloads</b> folder.</p>';
+ else if(!f)body='<p style="color:var(--mu);font-size:14px"><b>Optional:</b> also save every backup to a folder on this device. Choose it once - after that copies are saved there automatically, with no prompts or downloads.</p><button onclick="pickFolder()">📁 Choose backup folder</button>';
+ else{const w=st=='perm'?'<p style="color:var(--warn);font-weight:600">⚠ Folder copy paused: tap anywhere in the app and press Allow once (automatic copies inside the app continue).</p>':st=='nohandle'?'<p style="color:var(--warn);font-weight:600">⚠ Folder not found - choose it again (automatic copies inside the app continue).</p>':st.indexOf('err')==0?'<p class="bad">Backup problem ('+esc(st)+')</p>':'<p class="ok">✅ Also saving to this folder automatically</p>';
+  body=w+'<p>Folder: <b>'+esc(b.folder||'')+'</b> <small>(the browser only shows the folder name, not its full path)</small><br>Last backup: <b>'+last+'</b></p><button onclick="pickFolder()">📁 Change folder</button><button class="s" onclick="stopBackup()">Remove folder</button>'}
+ return body}
+function savePrice(){const p=intv($('np').value,1,100000),e=$('ne').value;if(p===null||!e)return toast('Enter a valid price and date');setPrice(p,e);save();render();toast('Price saved')}
+function saveSup(){const ph=$('sph').value.replace(/\D/g,''),cc=$('sc').value.replace(/\D/g,'');if(ph&&ph.length<7)return toast('Number looks too short');if(!cc)return toast('Enter country code');S.supplier={name:$('sn').value.trim(),phone:ph,cc};save();toast('Supplier saved')}
+async function backup(){const b=bk();let msg;
+ if(b.mode=='folder'&&canDir()){const ok=await backupNow(true);msg=ok?'Backup saved to your backup folder':'Backup folder needs permission - tap Allow, or choose the folder again'}
+ else{dlBackup(true);msg='Backup downloaded (choose a backup folder in Settings for automatic backups)'}
+ toast(msg);if(view=='set')render()}
+function restoreUI(){modal(`<b>📂 Restore from Backup</b><p style="color:var(--mu);font-size:14px">Choose the JUGNU backup file you saved earlier. Your current records will be replaced after confirmation.</p><label>Select backup file</label><input type="file" accept=".json,application/json" onchange="rf(this.files[0])"><button class="s" onclick="closeM()">Cancel</button>`)}
+function rf(f){if(!f)return;f.text().then(t=>doRestore(t)).catch(()=>toast('Could not read this backup file'))}
+function validISODate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v}
+function validPositive(n){return typeof n==='number'&&Number.isFinite(n)&&n>0}
+function validateBackup(o){
+ if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.deliveries)||!Array.isArray(o.payments)||!Array.isArray(o.prices))return false;
+ if(o.deliveries.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!Number.isInteger(x.qty)||x.qty<1||x.qty>999||!validPositive(x.price)||!validPositive(x.amount)||x.amount!==x.qty*x.price||(x.remarks!=null&&typeof x.remarks!=='string')||(x.by!=null&&typeof x.by!=='string')))return false;
+ if(o.payments.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!validPositive(x.amount)||(x.note!=null&&typeof x.note!=='string')))return false;
+ if(o.prices.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.effective)||!validPositive(x.price)))return false;
+ if(o.orders!=null&&(!Array.isArray(o.orders)||o.orders.some(x=>!x||!Number.isInteger(x.id)||x.id<1||!validISODate(x.date)||!Number.isInteger(x.qty)||x.qty<1||x.qty>999||(x.name!=null&&typeof x.name!=='string')||(x.phone!=null&&typeof x.phone!=='string')||(x.note!=null&&typeof x.note!=='string')||(x.need!=null&&typeof x.need!=='string'))))return false;
+ const validOrder=x=>!!x&&Number.isInteger(x.id)&&x.id>0&&validISODate(x.date)&&Number.isInteger(x.qty)&&x.qty>=1&&x.qty<=999&&(x.name==null||typeof x.name==='string')&&(x.phone==null||typeof x.phone==='string')&&(x.note==null||typeof x.note==='string')&&(x.need==null||typeof x.need==='string')&&(x.orderNo==null||typeof x.orderNo==='string');
+ if(o.orders!=null&&(!Array.isArray(o.orders)||o.orders.some(x=>!validOrder(x))))return false;
+ if(o.suppliedOrders!=null&&(!Array.isArray(o.suppliedOrders)||o.suppliedOrders.some(x=>!validOrder(x)||!validISODate(x.suppliedDate||x.date))))return false;
+ if(o.supplier!=null&&(typeof o.supplier!=='object'||Array.isArray(o.supplier)||(o.supplier.name!=null&&typeof o.supplier.name!=='string')||(o.supplier.phone!=null&&typeof o.supplier.phone!=='string')||(o.supplier.cc!=null&&typeof o.supplier.cc!=='string')))return false;
+ if(o.seq!=null&&(!Number.isInteger(o.seq)||o.seq<1))return false;
+ return true;
+}
+function doRestore(t){let o;try{o=JSON.parse(t);if(!validateBackup(o))throw new Error('invalid structure')}catch(e){return toast('Invalid backup file or damaged records')}
+ ask('Replace ALL current data with this backup?',async()=>{await snapshot('Before restore');const next=Object.assign(fresh(),o);if(!(await hget()))next.backup={mode:'off'};next.orders=Array.isArray(o.orders)?o.orders:[];next.suppliedOrders=Array.isArray(o.suppliedOrders)?o.suppliedOrders:[];const ids=[...next.deliveries,...next.payments,...next.prices,...next.orders,...next.suppliedOrders].map(x=>x.id||0);next.seq=Math.max(Number(next.seq)||1,...ids.map(x=>x+1));next.orderSeq=Math.max(Number(next.orderSeq)||1,...[...next.orders,...next.suppliedOrders].map(x=>{const m=String(x.orderNo||'').match(/(\d+)$/);return m?Number(m[1])+1:1}));S=next;save();render();toast('Restored')})}
+function sample(){const c=mk(today()),[y,m]=c.split('-').map(Number),pm=m==1?(y-1)+'-12':y+'-'+pad(m-1);S=fresh();S.prices=[{id:1,effective:pm+'-01',price:100},{id:2,effective:c+'-03',price:120}];S.seq=10;
+ [[pm+'-03',3],[pm+'-10',2],[pm+'-17',3],[pm+'-24',2]].forEach(([d,q])=>addDel({date:d,qty:q,price:100}));addPay({date:pm+'-28',amount:1000,note:'Cash'});
+ [[c+'-01',3],[c+'-02',2],[c+'-03',3]].forEach(([d,q])=>addDel({date:d,qty:q,price:priceOn(d)}));addPay({date:c+'-05',amount:300,note:'Partial'});
+ S.supplier={name:'Water Supplier',phone:'3001234567',cc:'92'};save();render();toast('Sample data loaded')}
+const APP_INFO={name:'JUGNU Mineral Water',file:'JUGNU_Mineral_Water_GitHub_B_Fixed_v24.zip',ver:'v24',date:'2026-12-29',cache:'jugnu-water-v10',by:'Jugnu Technology',notes:['Login page: JUGNU welcome page with Google sign-in','WhatsApp text messages in Urdu (order and supply)','Supplied by name on supplies','Online backup to your Google account (needs Firebase setup)']};
+function showAbout(){const i=APP_INFO,R=(k,v)=>`<div class="item"><small style="flex:0 0 auto">${k}</small><b style="text-align:right;min-width:0;overflow-wrap:anywhere">${esc(v)}</b></div>`;modal(`<b style="font-size:18px">ℹ️ About</b>${R('App name',i.name)}${R('File name',i.file)}${R('Version',i.ver)}${R('Update date',fmtD(i.date))}${R('Developed by',i.by)}<p style="margin:10px 0 4px"><b>What's new in ${esc(i.ver)}</b></p>${i.notes.map(n=>'<div style="font-size:14px">• '+esc(n)+'</div>').join('')}<button class="s" onclick="closeM()">Close</button>`)}
+function dateize(){document.querySelectorAll('#app input[type=date]').forEach(i=>{if(i.dataset.dz)return;i.dataset.dz=1;const w=document.createElement('div'),v=document.createElement('div');w.style.cssText='position:relative';v.className='dfmt';v.style.cssText='width:100%;min-height:50px;padding:13px;border-radius:10px;border:1px solid #bfd0dd;background:#f7fafc;color:#101820;font:inherit;display:flex;justify-content:space-between;align-items:center';const u=()=>{v.innerHTML='<span>'+(i.value?fmtD(i.value):'dd-mm-yyyy')+'</span><span>📅</span>'};i.parentNode.insertBefore(w,i);w.appendChild(v);w.appendChild(i);i.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer';i.addEventListener('input',u);i.addEventListener('change',u);i.addEventListener('click',()=>{try{i.showPicker()}catch(e){}});u()})}
+function selfTest(){const bak=S,res=[],t=(n,ok)=>res.push(`<div class="${ok?'ok':'bad'}">${ok?'✔':'✖'} ${n}</div>`);
+ try{S=fresh();S.prices=[{id:1,effective:'2026-10-01',price:100}];
+ const o=addDel({date:'2026-10-20',qty:1,price:priceOn('2026-10-20')});const oct=JSON.stringify(stats('2026-10'));
+ const a=addDel({date:'2026-11-02',qty:3,price:priceOn('2026-11-02')});t('Supply 3 × Rs.100 = Rs.300',a.amount==300);
+ setPrice(120,'2026-11-05');const b=addDel({date:'2026-11-06',qty:2,price:priceOn('2026-11-06')});
+ t('Price change keeps first at Rs.300, second Rs.240',a.amount==300&&a.price==100&&b.amount==240&&b.price==120);
+ t('Monthly total Rs.540',stats('2026-11').bill==540);addPay({date:'2026-11-07',amount:300});
+ const s=stats('2026-11');t('Balance Rs.240, status Partially Paid',s.bal==240&&s.status=='Partially Paid');
+ S.supplier={name:'X',phone:'0300-1234567',cc:'92'};const w=waMsg();t('WhatsApp message data',w.includes('06-11-2026')&&/Bottles Received\s+: 2/.test(w)&&/Today's Amount\s+: Rs\. 240/.test(w)&&/Balance\s+: Rs\. 240/.test(w)&&w.includes('🟡'));
+ t('Order message (5 bottles, Rs.600)',orderMsg(5,'','').includes('5 x 19L')&&orderMsg(5,'','').includes('Rs. 600'));t('WhatsApp number → 923001234567',waNumber()=='923001234567');
+ Object.assign(b,{qty:3,amount:3*b.price});t('Edit: 3 × Rs.120 = Rs.360, total Rs.660',b.amount==360&&stats('2026-11').bill==660);
+ const bk=JSON.stringify(S);S=Object.assign(fresh(),JSON.parse(bk));t('Backup / restore round-trip',JSON.stringify(S)==bk&&stats('2026-11').bill==660);
+ t('Previous month (Oct) unchanged',JSON.stringify(stats('2026-10'))==oct&&o.amount==100);
+ const savedPrices=S.prices;S.prices=[{id:1,effective:'2026-11-10',price:150}];t('No future price applied to an earlier date',priceOn('2026-11-09')==0);S.prices=savedPrices;
+ S.deliveries=[];S.payments=[];addPay({date:'2026-11-08',amount:500});const over=stats('2026-11');t('Excess payment stays in its own month (no negative balance)',over.bal==0&&over.excess==500&&over.status=='No supplies');
+ addDel({date:'2026-12-01',qty:1,price:100});t('Excess payment is not carried into next month',stats('2026-12').paid==0&&stats('2026-12').bal==100);
+ const good=JSON.stringify({deliveries:[{id:1,date:'2026-11-01',qty:2,price:100,amount:200}],payments:[],prices:[{id:1,effective:'2026-10-01',price:100}],seq:2});t('Backup validator accepts valid records',validateBackup(JSON.parse(good)));const bad=JSON.parse(good);bad.deliveries[0].amount=999;t('Backup validator rejects damaged amount',!validateBackup(bad))}catch(e){t('Error: '+e.message,false)}
+ S=bak;$('tr').innerHTML='<h2>Self-test (no data touched)</h2>'+res.join('')}
+
+if(window.addEventListener)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;if(view=='set')render()});
+async function installApp(){const e=window._ip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}window._ip=null;render()}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---- Sign-in: "Continue with Google" (verified by the JUGNU server) + Gmail-address sign-in; backup to Drive through Share ---- */
+/* ---------- Google login (Firebase Auth, same JUGNU welcome page as the other apps) ---------- */
+const FB={apiKey:"AIzaSyD8Fx7_hLMSuKY3TC7SHMZTTCvvAPJMZQY",authDomain:"jugnu-plaza.firebaseapp.com",projectId:"jugnu-plaza",storageBucket:"jugnu-plaza.firebasestorage.app",messagingSenderId:"725583456301",appId:"1:725583456301:web:4f8977b9c34448102930a4"};
+const WELCOME=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 780" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible;width:100%;height:100%;font-family:sans-serif" text-anchor="middle">
+<defs><radialGradient id="wjg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#fde047" stop-opacity=".8"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+<linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030b1f"/><stop offset=".55" stop-color="#0b2a4a"/><stop offset="1" stop-color="#1b5a80"/></linearGradient></defs>
+<rect x="-600" y="-300" width="1560" height="1380" fill="url(#wsky)"/><circle cx="269" cy="466" r="1.2" fill="#fff" opacity="0.54"/><circle cx="352" cy="357" r="0.9" fill="#fff" opacity="0.77"/><circle cx="257" cy="301" r="1.2" fill="#fff" opacity="0.30"/><circle cx="118" cy="229" r="1.2" fill="#fff" opacity="0.56"/><circle cx="292" cy="332" r="0.6" fill="#fff" opacity="0.54"/><circle cx="291" cy="136" r="0.9" fill="#fff" opacity="0.62"/><circle cx="317" cy="111" r="0.9" fill="#fff" opacity="0.72"/><circle cx="283" cy="273" r="0.9" fill="#fff" opacity="0.57"/><circle cx="107" cy="215" r="1.2" fill="#fff" opacity="0.31"/><circle cx="7" cy="314" r="0.9" fill="#fff" opacity="0.27"/><circle cx="27" cy="269" r="0.9" fill="#fff" opacity="0.55"/><circle cx="293" cy="67" r="0.9" fill="#fff" opacity="0.30"/><circle cx="90" cy="38" r="1.2" fill="#fff" opacity="0.50"/><circle cx="211" cy="142" r="0.6" fill="#fff" opacity="0.51"/><circle cx="70" cy="178" r="0.9" fill="#fff" opacity="0.75"/><circle cx="248" cy="273" r="0.9" fill="#fff" opacity="0.31"/><circle cx="219" cy="321" r="0.6" fill="#fff" opacity="0.76"/><circle cx="71" cy="364" r="0.6" fill="#fff" opacity="0.27"/><circle cx="84" cy="121" r="0.6" fill="#fff" opacity="0.63"/><circle cx="169" cy="375" r="0.9" fill="#fff" opacity="0.38"/><circle cx="260" cy="58" r="0.9" fill="#fff" opacity="0.65"/><circle cx="67" cy="441" r="1.2" fill="#fff" opacity="0.59"/><circle cx="106" cy="364" r="1.2" fill="#fff" opacity="0.73"/><circle cx="16" cy="197" r="1.2" fill="#fff" opacity="0.48"/><circle cx="276" cy="320" r="0.6" fill="#fff" opacity="0.55"/><circle cx="328" cy="278" r="1.2" fill="#fff" opacity="0.37"/><circle cx="115" cy="440" r="1.2" fill="#fff" opacity="0.59"/><circle cx="74" cy="124" r="1.2" fill="#fff" opacity="0.60"/><circle cx="182" cy="467" r="0.6" fill="#fff" opacity="0.42"/><circle cx="166" cy="461" r="0.6" fill="#fff" opacity="0.37"/><circle cx="104" cy="459" r="0.6" fill="#fff" opacity="0.32"/><circle cx="127" cy="72" r="1.2" fill="#fff" opacity="0.30"/><circle cx="203" cy="54" r="0.9" fill="#fff" opacity="0.71"/><circle cx="220" cy="283" r="1.2" fill="#fff" opacity="0.32"/><circle cx="211" cy="326" r="1.2" fill="#fff" opacity="0.69"/><circle cx="54" cy="107" r="1.2" fill="#fff" opacity="0.63"/><circle cx="189" cy="64" r="1.2" fill="#fff" opacity="0.53"/><circle cx="180" cy="262" r="1.2" fill="#fff" opacity="0.71"/><circle cx="41" cy="251" r="0.6" fill="#fff" opacity="0.26"/><circle cx="287" cy="319" r="1.2" fill="#fff" opacity="0.75"/><circle cx="251" cy="80" r="0.6" fill="#fff" opacity="0.35"/><circle cx="109" cy="93" r="0.6" fill="#fff" opacity="0.79"/><circle cx="349" cy="53" r="1.2" fill="#fff" opacity="0.28"/><circle cx="353" cy="241" r="0.6" fill="#fff" opacity="0.67"/><circle cx="172" cy="205" r="0.9" fill="#fff" opacity="0.48"/><circle cx="186" cy="225" r="0.6" fill="#fff" opacity="0.58"/><circle cx="11" cy="329" r="1.2" fill="#fff" opacity="0.27"/><circle cx="107" cy="97" r="0.9" fill="#fff" opacity="0.50"/><circle cx="194" cy="212" r="0.6" fill="#fff" opacity="0.58"/><circle cx="53" cy="267" r="0.6" fill="#fff" opacity="0.43"/><circle cx="48" cy="415" r="1.2" fill="#fff" opacity="0.73"/><circle cx="327" cy="486" r="0.9" fill="#fff" opacity="0.56"/><circle cx="102" cy="263" r="1.2" fill="#fff" opacity="0.79"/><circle cx="137" cy="148" r="0.6" fill="#fff" opacity="0.66"/><circle cx="86" cy="422" r="0.9" fill="#fff" opacity="0.32"/><circle cx="173" cy="455" r="1.2" fill="#fff" opacity="0.63"/><circle cx="226" cy="396" r="0.6" fill="#fff" opacity="0.47"/><circle cx="99" cy="41" r="0.9" fill="#fff" opacity="0.42"/><circle cx="56" cy="10" r="0.9" fill="#fff" opacity="0.79"/><circle cx="324" cy="30" r="0.6" fill="#fff" opacity="0.40"/><circle cx="346" cy="158" r="0.9" fill="#fff" opacity="0.37"/><circle cx="212" cy="296" r="0.6" fill="#fff" opacity="0.54"/><circle cx="204" cy="268" r="0.9" fill="#fff" opacity="0.60"/><circle cx="66" cy="395" r="0.9" fill="#fff" opacity="0.79"/><circle cx="16" cy="63" r="1.2" fill="#fff" opacity="0.31"/><circle cx="126" cy="136" r="0.9" fill="#fff" opacity="0.47"/><circle cx="30" cy="394" r="0.6" fill="#fff" opacity="0.61"/><circle cx="10" cy="55" r="0.9" fill="#fff" opacity="0.39"/><circle cx="179" cy="286" r="1.2" fill="#fff" opacity="0.53"/><circle cx="271" cy="295" r="0.6" fill="#fff" opacity="0.60"/><circle cx="335" cy="44" r="1.2" fill="#fff" opacity="0.58"/><circle cx="28" cy="202" r="0.6" fill="#fff" opacity="0.46"/><circle cx="91" cy="443" r="0.9" fill="#fff" opacity="0.55"/><circle cx="310" cy="34" r="0.9" fill="#fff" opacity="0.77"/><circle cx="220" cy="150" r="1.2" fill="#fff" opacity="0.47"/><circle cx="164" cy="192" r="1.2" fill="#fff" opacity="0.41"/><circle cx="340" cy="143" r="1.2" fill="#fff" opacity="0.76"/><circle cx="344" cy="371" r="1.2" fill="#fff" opacity="0.41"/><circle cx="12" cy="400" r="0.6" fill="#fff" opacity="0.57"/><circle cx="329" cy="85" r="0.9" fill="#fff" opacity="0.67"/><circle cx="308" cy="62" r="22" fill="#fef3c7"/><circle cx="298" cy="55" r="20" fill="#05122a"/>
+<path d="M-600 600H0Q90 550 190 596T360 580H960V1080H-600Z" fill="#0d3b5c"/><path d="M-600 660H0Q120 615 230 665T360 645H960V1080H-600Z" fill="#082a44"/><g transform="translate(180 372) scale(13)" opacity=".3"><g transform="translate(0 0) rotate(0) scale(1)"><circle cy="5" r="15" fill="url(#wjg)" opacity=".8"/><g fill="#67e8f9" opacity=".9"><ellipse cx="-5" cy="-2" rx="6" ry="2.6" transform="rotate(30 -5 -2)"/><ellipse cx="5" cy="-2" rx="6" ry="2.6" transform="rotate(-30 5 -2)"/></g><ellipse cy="5" rx="3.2" ry="5" fill="#facc15"/><path d="M-3 4h6M-2.6 7h5.2" stroke="#ea580c" stroke-width=".9"/><ellipse cy="-2" rx="2.8" ry="3.6" fill="#16a34a"/><circle cy="-6.5" r="2.2" fill="#dc2626"/><circle cx="-.9" cy="-7" r=".55" fill="#fff"/><circle cx=".9" cy="-7" r=".55" fill="#fff"/><path d="M-1 -8.5Q-2 -11 -4.5 -11M1 -8.5Q2 -11 4.5 -11" stroke="#fbbf24" stroke-width=".6" fill="none" stroke-linecap="round"/></g></g><path d="M0 780Q0 752 -15 720" stroke="#04182a" stroke-width="3" fill="none"/><path d="M7 780Q12 752 14 703" stroke="#04182a" stroke-width="3" fill="none"/><path d="M14 780Q17 752 16 704" stroke="#04182a" stroke-width="3" fill="none"/><path d="M21 780Q27 752 17 727" stroke="#04182a" stroke-width="3" fill="none"/><path d="M28 780Q33 752 40 716" stroke="#04182a" stroke-width="3" fill="none"/><path d="M35 780Q41 752 32 702" stroke="#04182a" stroke-width="3" fill="none"/><path d="M42 780Q44 752 30 746" stroke="#04182a" stroke-width="3" fill="none"/><path d="M49 780Q50 752 40 715" stroke="#04182a" stroke-width="3" fill="none"/><path d="M56 780Q59 752 45 703" stroke="#04182a" stroke-width="3" fill="none"/><path d="M63 780Q66 752 71 729" stroke="#04182a" stroke-width="3" fill="none"/><path d="M70 780Q65 752 65 703" stroke="#04182a" stroke-width="3" fill="none"/><path d="M77 780Q76 752 92 709" stroke="#04182a" stroke-width="3" fill="none"/><path d="M84 780Q79 752 89 728" stroke="#04182a" stroke-width="3" fill="none"/><path d="M91 780Q87 752 99 729" stroke="#04182a" stroke-width="3" fill="none"/><path d="M98 780Q101 752 96 740" stroke="#04182a" stroke-width="3" fill="none"/><path d="M105 780Q108 752 113 723" stroke="#04182a" stroke-width="3" fill="none"/><path d="M112 780Q118 752 127 708" stroke="#04182a" stroke-width="3" fill="none"/><path d="M119 780Q117 752 109 715" stroke="#04182a" stroke-width="3" fill="none"/><path d="M126 780Q127 752 115 732" stroke="#04182a" stroke-width="3" fill="none"/><path d="M133 780Q131 752 147 739" stroke="#04182a" stroke-width="3" fill="none"/><path d="M140 780Q139 752 139 717" stroke="#04182a" stroke-width="3" fill="none"/><path d="M147 780Q150 752 165 744" stroke="#04182a" stroke-width="3" fill="none"/><path d="M154 780Q157 752 148 740" stroke="#04182a" stroke-width="3" fill="none"/><path d="M161 780Q159 752 158 712" stroke="#04182a" stroke-width="3" fill="none"/><path d="M168 780Q165 752 182 741" stroke="#04182a" stroke-width="3" fill="none"/><path d="M175 780Q172 752 159 740" stroke="#04182a" stroke-width="3" fill="none"/><path d="M182 780Q176 752 164 717" stroke="#04182a" stroke-width="3" fill="none"/><path d="M189 780Q187 752 198 701" stroke="#04182a" stroke-width="3" fill="none"/><path d="M196 780Q199 752 180 706" stroke="#04182a" stroke-width="3" fill="none"/><path d="M203 780Q200 752 219 717" stroke="#04182a" stroke-width="3" fill="none"/><path d="M210 780Q205 752 197 743" stroke="#04182a" stroke-width="3" fill="none"/><path d="M217 780Q213 752 234 715" stroke="#04182a" stroke-width="3" fill="none"/><path d="M224 780Q228 752 229 730" stroke="#04182a" stroke-width="3" fill="none"/><path d="M231 780Q232 752 235 713" stroke="#04182a" stroke-width="3" fill="none"/><path d="M238 780Q237 752 241 731" stroke="#04182a" stroke-width="3" fill="none"/><path d="M245 780Q250 752 235 704" stroke="#04182a" stroke-width="3" fill="none"/><path d="M252 780Q258 752 241 728" stroke="#04182a" stroke-width="3" fill="none"/><path d="M259 780Q265 752 254 728" stroke="#04182a" stroke-width="3" fill="none"/><path d="M266 780Q266 752 264 724" stroke="#04182a" stroke-width="3" fill="none"/><path d="M273 780Q279 752 264 723" stroke="#04182a" stroke-width="3" fill="none"/><path d="M280 780Q276 752 282 718" stroke="#04182a" stroke-width="3" fill="none"/><path d="M287 780Q289 752 280 727" stroke="#04182a" stroke-width="3" fill="none"/><path d="M294 780Q298 752 299 737" stroke="#04182a" stroke-width="3" fill="none"/><path d="M301 780Q296 752 312 720" stroke="#04182a" stroke-width="3" fill="none"/><path d="M308 780Q303 752 324 705" stroke="#04182a" stroke-width="3" fill="none"/><path d="M315 780Q315 752 333 736" stroke="#04182a" stroke-width="3" fill="none"/><path d="M322 780Q323 752 333 719" stroke="#04182a" stroke-width="3" fill="none"/><path d="M329 780Q335 752 311 704" stroke="#04182a" stroke-width="3" fill="none"/><path d="M336 780Q334 752 331 742" stroke="#04182a" stroke-width="3" fill="none"/><path d="M343 780Q346 752 330 744" stroke="#04182a" stroke-width="3" fill="none"/><path d="M350 780Q348 752 363 746" stroke="#04182a" stroke-width="3" fill="none"/><path d="M357 780Q363 752 359 718" stroke="#04182a" stroke-width="3" fill="none"/>
+<text x="180" y="328" stroke="#04122a" stroke-width="5" paint-order="stroke" fill="#fde047" font-size="17" letter-spacing="6">WELCOME TO</text>
+<text x="180" y="388" stroke="#04122a" stroke-width="5" paint-order="stroke" fill="#fff" font-size="58" font-weight="bold" letter-spacing="4">JUGNU</text>
+<text x="180" y="428" stroke="#04122a" stroke-width="5" paint-order="stroke" fill="#bae6fd" font-size="26" letter-spacing="6">TECHNOLOGY</text>
+<text x="180" y="468" stroke="#04122a" stroke-width="5" paint-order="stroke" fill="#dbeafe" font-size="14">Lighting up your work</text>
+<g id="gin" role="button" tabindex="0" aria-label="Sign in with Google" style="cursor:pointer"><rect x="28" y="634" width="304" height="58" rx="29" fill="#fff" stroke="#747775"/><image x="102.25" y="653" width="20" height="20" href="data:image/png;base64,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"/><image x="132.25" y="653" width="125.5" height="20" href="data:image/png;base64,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"/></g>
+<text x="180" y="718" fill="#fff" font-size="12">🔒 Secure login</text></svg>`;
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const jdel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const getUser=()=>jget('jugnu_user');
+/* ONLINE BACKUP SETUP: paste the web-app config of the NEW Mineral Water Firebase project here (see Firebase setup guide). While this is null, login uses the old project and online backup stays off. */
+const FB_NEW={apiKey:"AIzaSyDUextcqVk1iKGlYCmQkr-u806Qop1IBwY",authDomain:"jugnu-mineral-water.firebaseapp.com",projectId:"jugnu-mineral-water",storageBucket:"jugnu-mineral-water.firebasestorage.app",messagingSenderId:"14022641386",appId:"1:14022641386:web:92957f18e7eddea13c3993"};
+const FBCFG=FB_NEW||FB;
+let FBU=null,FBauth=null,FBF=null,FBdb=null,FBuid=null;
+function showGate(msg){const g=$('login');g.style.display='block';
+ g.innerHTML=WELCOME+'<p id="gmsg" role="alert" style="position:absolute;left:16px;right:16px;bottom:2px;margin:0;text-align:center;font:12px sans-serif;color:#fde047">'+esc(msg||'')+'</p>';
+ const b=$('gin');b.onclick=gSignIn;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();gSignIn()}}}
+const gm=t=>{const m=$('gmsg');if(m)m.textContent=t};
+function gSignIn(){if(!FBU||!FBauth){gm(navigator.onLine?'Please wait a moment and try again.':'No internet. Connect to sign in with Google.');return}
+ gm('Opening Google sign-in...');
+ FBU.signInWithPopup(FBauth,new FBU.GoogleAuthProvider()).catch(e=>gm(e.code=='auth/popup-closed-by-user'||e.code=='auth/cancelled-popup-request'?'Sign-in was cancelled. Tap the button to try again.':'Sign in did not finish ('+(e.code||e.message)+').'))}
+function saveUser(u){jset('jugnu_user',{id:u.uid,email:u.email||'',name:u.displayName||(u.email||'').split('@')[0],pic:u.photoURL||'',provider:'google',at:new Date().toISOString()});try{localStorage.setItem('jugnu_uid',u.uid)}catch(e){}}
+
+/* ---------- Online backup (Firestore, users/{uid}/water_bk/...) ---------- */
+const OB_CHUNK=200000,OB_DAYS=30,OB_BEFORE=5;
+const obOn=()=>!!(FB_NEW&&FBdb&&FBuid&&FBF);
+const obSt=()=>jget('jugnu_ob')||{};
+const obSet=o=>{jset('jugnu_ob',Object.assign(obSt(),o));if(view=='set'&&$('obbox'))fillOb()};
+const obCol=()=>FBF.collection(FBdb,'users',FBuid,'water_bk');
+const obParts=id=>FBF.collection(FBdb,'users',FBuid,'water_bk',id,'parts');
+const recCount=o=>(o.deliveries||[]).length+(o.payments||[]).length+(o.orders||[]).length+(o.suppliedOrders||[]).length;
+async function obWrite(id,kind,txt){
+ const F=FBF,parts=[];for(let i=0;i<txt.length;i+=OB_CHUNK)parts.push(txt.slice(i,i+OB_CHUNK));
+ let old=0;try{const m=await F.getDoc(F.doc(obCol(),id));if(m.exists())old=m.data().n||0}catch(e){}
+ for(let i=0;i<parts.length;i++)await F.setDoc(F.doc(obParts(id),String(i)),{d:parts[i]});
+ await F.setDoc(F.doc(obCol(),id),{t:new Date().toISOString(),kind,n:parts.length,len:txt.length,sup:S.deliveries.length,pay:S.payments.length,ord:(S.orders||[]).length,recs:recCount(S)});
+ for(let i=parts.length;i<old;i++){try{await F.deleteDoc(F.doc(obParts(id),String(i)))}catch(e){}}}
+async function obPrune(){const F=FBF,all=await F.getDocs(obCol()),ds=[];all.forEach(d=>ds.push({id:d.id,...d.data()}));
+ const drop=(pfx,keep)=>ds.filter(x=>x.id.startsWith(pfx)).sort((a,b)=>b.id.localeCompare(a.id)).slice(keep);
+ for(const x of [...drop('d-',OB_DAYS),...drop('b-',OB_BEFORE)]){for(let i=0;i<(x.n||0);i++){try{await F.deleteDoc(F.doc(obParts(x.id),String(i)))}catch(e){}}try{await F.deleteDoc(F.doc(obCol(),x.id))}catch(e){}}}
+/* manual=true: Backup Now (overwrites the online copy after confirmation done by the caller). manual=false: automatic, never overwrites a bigger online copy. */
+let _obBusy=false,_obT=0;
+async function cloudBackup(manual){
+ if(!obOn())return false;if(!hasData()){if(manual)toast('No records to back up yet');return false}
+ if(!navigator.onLine){obSet({status:'offline'});if(manual)toast('No internet. The online backup will run when you are back online.');return false}
+ if(_obBusy)return false;_obBusy=true;obSet({status:'working'});
+ try{const txt=bkTxt(),F=FBF;
+  if(!manual){let m=null;try{const g=await F.getDoc(F.doc(obCol(),'latest'));if(g.exists())m=g.data()}catch(e){}
+   if(m&&(m.recs||0)>=recCount(S)+5){obSet({status:'bigger',onlineRecs:m.recs,localRecs:recCount(S)});return false}}
+  await obWrite('latest','latest',txt);
+  const day='d-'+today();let hasDay=false;try{hasDay=(await F.getDoc(F.doc(obCol(),day))).exists()}catch(e){}
+  if(!hasDay||manual){await obWrite(day,'daily',txt);await obPrune()}
+  obSet({status:'ok',last:new Date().toISOString()});if(manual)toast('Online backup saved');return true}
+ catch(e){obSet({status:'err',err:String(e&&e.code||e&&e.message||e).slice(0,80)});if(manual)toast('Online backup failed. Check internet and try again.');return false}
+ finally{_obBusy=false}}
+function cloudBackupSoon(){if(!obOn())return;clearTimeout(_obT);_obT=setTimeout(()=>cloudBackup(false),20000)}
+function obNow(){if(!obOn())return toast('Sign in online first');
+ ask('Save all current records to the online backup now? This replaces the online latest copy.',()=>cloudBackup(true))}
+async function obList(){const F=FBF,all=await F.getDocs(obCol()),ds=[];all.forEach(d=>ds.push({id:d.id,...d.data()}));return ds.sort((a,b)=>String(b.t).localeCompare(String(a.t)))}
+async function obRestoreUI(){if(!obOn())return toast('Sign in online first');
+ if(!navigator.onLine)return toast('No internet');
+ modal('<b>☁️ Restore from online backup</b><p style="color:var(--mu)">Loading...</p>');
+ try{const L=await obList();window._obl=L;
+  $('mbox').innerHTML='<b>☁️ Restore from online backup</b><p style="color:var(--mu);font-size:14px">Choose a copy. Your current records are saved in the app first, then replaced.</p>'+(L.length?L.map((x,i)=>'<div class="item"><div><b>'+esc(x.id=='latest'?'Latest copy':x.kind=='daily'?'Daily '+x.id.slice(2):x.id)+'</b><br><small>'+fmtT(x.t)+' · '+(x.sup||0)+' supplies · '+(x.pay||0)+' payments</small></div><button class="sm s" onclick="obRestore('+i+')">Restore</button></div>').join(''):'<small>No online backup yet.</small>')+'<button class="s" onclick="closeM()">Cancel</button>'}
+ catch(e){$('mbox').innerHTML='<p>Could not load the online copies. Check internet and try again.</p><button class="s" onclick="closeM()">Close</button>'}}
+async function obRestore(i){const x=(window._obl||[])[i];if(!x)return;toast('Loading...');
+ try{const F=FBF;let t='';for(let k=0;k<(x.n||0);k++){const g=await F.getDoc(F.doc(obParts(x.id),String(k)));if(!g.exists())throw new Error('missing part');t+=g.data().d}
+  if(t.length!==x.len)throw new Error('length');closeM();doRestore(t)}
+ catch(e){toast('This online copy is incomplete. Choose another one.')}}
+function fillOb(){const el=$('obbox');if(!el)return;
+ if(!FB_NEW){el.innerHTML='<p style="color:var(--mu);font-size:14px;margin:4px 0">Online backup is not set up yet.</p>';return}
+ const st=obSt(),u=getUser(),last=st.last?fmtT(st.last):'-';
+ let msg=!obOn()?'<p style="color:var(--warn);font-weight:600">Waiting for sign-in...</p>':st.status=='bigger'?'<p style="color:var(--warn);font-weight:600">⚠ The online copy has more records ('+st.onlineRecs+') than this phone ('+st.localRecs+'). Automatic upload is paused so nothing is overwritten. Use Restore online, or Backup now if this phone is correct.</p>':st.status=='err'?'<p class="bad">Online backup problem ('+esc(st.err||'')+')</p>':st.status=='offline'?'<p style="color:var(--warn)">Offline. Will run when online.</p>':st.status=='working'?'<p>Saving...</p>':'<p class="ok">✅ ON - saved online automatically after changes, plus a daily copy (last '+OB_DAYS+' days).</p>';
+ el.innerHTML=msg+'<p style="margin:4px 0">Account: <b>'+esc(u?u.email:'-')+'</b><br>Last online backup: <b>'+last+'</b></p><button onclick="obNow()">☁️ Backup now</button><button class="s" onclick="obRestoreUI()">Restore from online backup</button>'}
+function acctCard(){const u=getUser();if(!u)return '';
+ return '<div class="card"><b>👤 Google Account</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px">'+(u.pic?'<img src="'+esc(u.pic)+'" alt="" width="44" height="44" referrerpolicy="no-referrer" style="border-radius:50%">':'')+'<div><b>'+esc(u.name)+'</b><br><small>'+esc(u.email)+'</small><br><small>Signed in with Google</small></div></div><button class="s" onclick="gLogout()">Sign out</button></div>'}
+function gLogout(){const u=getUser();ask('Sign out of '+(u?u.email:'this account')+'? Your records stay on this phone.',async()=>{
+ try{if(FBU&&FBauth)await FBU.signOut(FBauth)}catch(e){}
+ jdel('jugnu_user');jdel('jugnu_uid');showGate('');render()})}
+async function authInit(){
+ const saved=localStorage.getItem('jugnu_uid');
+ if(saved)$('login').style.display='none'; else showGate('');
+ let A0;
+ try{const v='https://www.gstatic.com/firebasejs/13.5.1/firebase-';[A0,FBU,FBF]=await Promise.all([import(v+'app.js'),import(v+'auth.js'),FB_NEW?import(v+'firestore.js'):Promise.resolve(null)])}
+ catch(e){if(!saved)gm('Connect to the internet to sign in.');return}   /* offline and already signed in: just keep working */
+ {const _app=A0.initializeApp(FBCFG);FBauth=FBU.getAuth(_app);if(FBF)FBdb=FBF.getFirestore(_app)}
+ FBU.onAuthStateChanged(FBauth,u=>{
+  if(u){FBuid=u.uid;saveUser(u);cloudBackupSoon();$('login').style.display='none';$('login').innerHTML='';render()}
+  else if(getUser()||saved){FBuid=null;jdel('jugnu_user');jdel('jugnu_uid');showGate('Please sign in again.');render()}
+  else showGate('')})}
+load().then(()=>{render();bkInit();authInit().then(()=>{if(obOn()){cloudBackupSoon()}})});
+</script></body></html>
